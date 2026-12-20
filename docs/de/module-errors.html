@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fehlerberichte &amp; Dumps – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-errors.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html" class="active">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Fehlerberichte &amp; Dumps</h1>
+<p>Löscht Windows-Fehlerberichte (WER) und Speicherabbilder nach Abstürzen – oft eine überraschend große Platzreserve.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>errors</code></td></tr>
+<tr><td>Datei</td><td><code>modules\60-ErrorReports.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>an</td></tr>
+<tr><td>Adminrechte</td><td>teilweise – Systemberichte und Dumps nur mit Admin</td></tr>
+<tr><td>Dauer</td><td>Sekunden</td></tr>
+<tr><td>Rückgängig</td><td>nein</td></tr>
+<tr><td>Analyse</td><td>Größe pro Quelle</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Quelle</th><th>Pfad</th><th>Option</th><th>Admin</th></tr></thead><tbody>
+<tr><td>System-Fehlerberichte</td><td><code>C:\ProgramData\Microsoft\Windows\WER\ReportArchive</code>, <code>ReportQueue</code>, <code>Temp</code></td><td><code>SystemReports</code></td><td>ja</td></tr>
+<tr><td>Minidumps (Bluescreens)</td><td><code>C:\Windows\Minidump</code></td><td><code>Minidumps</code></td><td>ja</td></tr>
+<tr><td>Vollständiges Speicherabbild</td><td><code>C:\Windows\MEMORY.DMP</code> (oft mehrere GB)</td><td><code>MemoryDump</code></td><td>ja</td></tr>
+<tr><td>Kernel-Berichte</td><td><code>C:\Windows\LiveKernelReports\*.dmp</code></td><td><code>LiveKernelReports</code></td><td>ja</td></tr>
+<tr><td>Absturzberichte der Benutzer</td><td><code>AppData\Local\CrashDumps</code>, <code>AppData\Local\Microsoft\Windows\WER</code></td><td><code>UserReports</code></td><td>nein</td></tr>
+</tbody></table></div>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Regelmäßig, wenn das System stabil läuft – die Berichte werden dann nicht mehr gebraucht.</li><li><strong>Nicht</strong>, wenn du gerade Abstürze oder Bluescreens untersuchst oder ein Techniker die Dumps braucht. Dann <code>Minidumps</code> und <code>MemoryDump</code> auf <code>false</code> setzen oder <code>MinAgeHours</code> erhöhen.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;errors&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;MinAgeHours&quot;: 0,
+  &quot;SystemReports&quot;: true,
+  &quot;Minidumps&quot;: true,
+  &quot;MemoryDump&quot;: true,
+  &quot;LiveKernelReports&quot;: true,
+  &quot;UserReports&quot;: true
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>MinAgeHours</code></td><td><code>0</code></td><td>nur Dateien älter als X Stunden. Beispiel: <code>168</code> behält die Berichte der letzten Woche</td></tr>
+<tr><td><code>SystemReports</code> … <code>UserReports</code></td><td><code>true</code></td><td>einzelne Quellen ein- oder ausschalten (siehe Tabelle oben)</td></tr>
+</tbody></table></div>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>nur die Berichte des eigenen Benutzers</td></tr>
+<tr><td>Dumps gelöscht</td><td>Ursache eines Bluescreens ist danach nicht mehr analysierbar (z. B. mit WinDbg oder BlueScreenView)</td></tr>
+<tr><td>Bericht wird gerade übertragen</td><td>Datei ist gesperrt und wird übersprungen</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-repair.html">Systemdateien reparieren</a> – wenn die Berichte auf beschädigte Systemdateien hindeuten</li><li><a href="module-temp.html">Temporäre Dateien</a> – weitere Wegwerf-Dateien</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-errors.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programm-Updates – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-updates.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html" class="active">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Programm-Updates</h1>
+<p>Aktualisiert alle installierten Programme mit dem Windows-Paketmanager <code>winget</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>updates</code></td></tr>
+<tr><td>Datei</td><td><code>modules\10-AppUpdates.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>aus</td></tr>
+<tr><td>Adminrechte</td><td>nein – einzelne Installer fragen ggf. selbst per UAC</td></tr>
+<tr><td>Dauer</td><td>Minuten, je nach Anzahl der Updates</td></tr>
+<tr><td>Rückgängig</td><td>nein (ältere Versionen müssen von Hand installiert werden)</td></tr>
+<tr><td>Analyse</td><td>Liste aller verfügbaren Updates (<code>winget upgrade</code>)</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<ul><li><strong>Analyse:</strong> <code>winget upgrade</code> zeigt alle Programme, für die ein Update bereitsteht.</li><li><strong>Bereinigen:</strong> <code>winget upgrade --all</code> installiert alle diese Updates. Lizenzbedingungen werden automatisch akzeptiert.</li></ul>
+<p>Das Modul läuft als erstes, damit die Installer anschließend von den Bereinigungsmodulen mit aufgeräumt werden.</p>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Gelegentlich, um alle Programme auf einmal aktuell zu halten.</li><li>Vorher <strong>immer analysieren</strong>, um zu sehen, was aktualisiert wird.</li><li>Nicht in automatischen Läufen, wenn Programme dabei offen sein könnten.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;updates&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;Silent&quot;: false,
+  &quot;IncludeUnknown&quot;: false,
+  &quot;ExtraArguments&quot;: &quot;&quot;
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Silent</code></td><td><code>false</code></td><td>Installer ohne Fenster ausführen (<code>--silent</code>)</td></tr>
+<tr><td><code>IncludeUnknown</code></td><td><code>false</code></td><td>auch Programme aktualisieren, deren Version winget nicht kennt (<code>--include-unknown</code>)</td></tr>
+<tr><td><code>ExtraArguments</code></td><td><code>&quot;&quot;</code></td><td>weitere Parameter, z. B. <code>&quot;--scope machine&quot;</code></td></tr>
+</tbody></table></div>
+<h3 id="programme-vom-update-ausschliessen">Programme vom Update ausschließen</h3>
+<p>Das geht nicht über die config.json, sondern direkt in winget:</p>
+<div class="codeblock"><pre><code>winget pin add --id Mozilla.Firefox     # ausschließen
+winget pin list                         # alle Ausnahmen anzeigen
+winget pin remove --id Mozilla.Firefox  # Ausnahme entfernen</code></pre></div>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>„winget nicht gefunden“</td><td>„App-Installer“ aus dem Microsoft Store installieren</td></tr>
+<tr><td>Programm ist geöffnet</td><td>Update schlägt fehl oder der Installer bittet, das Programm zu schließen</td></tr>
+<tr><td>Installer fragen nach</td><td>ohne <code>Silent</code> erscheinen Installationsfenster, die bestätigt werden wollen</td></tr>
+<tr><td>Update ändert Verhalten</td><td>jedes Programm wird aktualisiert – wichtige Programme mit <code>winget pin</code> schützen</td></tr>
+<tr><td>Erste Ausführung</td><td>winget fragt ggf. nach Quell-Vereinbarungen – werden automatisch akzeptiert</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-repair.html">Systemdateien reparieren</a> – das andere Modul mit langer Laufzeit</li><li><a href="usage.html#automatisch-ausfuehren-aufgabenplanung">Bedienung</a> – warum dieses Modul nicht in automatische Läufe gehört</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-updates.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

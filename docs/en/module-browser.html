@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser cache – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-browser.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html" class="active">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Browser cache</h1>
+<p>Empties the caches of Chrome, Edge, Brave and Firefox – without cookies, passwords, history or bookmarks.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>browser</code></td></tr>
+<tr><td>File</td><td><code>modules\30-BrowserCache.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>on</td></tr>
+<tr><td>Admin rights</td><td>no – with admin all user profiles are cleaned</td></tr>
+<tr><td>Duration</td><td>seconds</td></tr>
+<tr><td>Undo</td><td>no (the browser loads the data again when needed)</td></tr>
+<tr><td>Analysis</td><td>size and number of files per browser and user</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<p>The cache folders are emptied for every user profile and every installed browser:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Browser</th><th>Folders</th></tr></thead><tbody>
+<tr><td>Chrome, Edge, Brave</td><td>per browser profile: <code>Cache</code>, <code>Code Cache</code>, <code>GPUCache</code>, <code>DawnGraphiteCache</code>, <code>DawnWebGPUCache</code>; plus <code>ShaderCache</code>, <code>GrShaderCache</code>, <code>GraphiteDawnCache</code></td></tr>
+<tr><td>Firefox</td><td>per profile in <code>AppData\Local\Mozilla\Firefox\Profiles</code>: <code>cache2</code>, <code>startupCache</code>, <code>thumbnails</code>, <code>jumpListCache</code></td></tr>
+</tbody></table></div>
+<p>Browser profiles (Default, Profile 1, …) are detected automatically. Sign-ins, cookies, history, extensions and saved passwords are in other folders and are <strong>not</strong> touched.</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>When the browser cache takes up a lot of space (often several hundred MB).</li><li>When web pages are shown outdated or broken.</li><li>Afterwards web pages load a bit more slowly on the first visit.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;browser&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;Browsers&quot;: { &quot;Chrome&quot;: true, &quot;Edge&quot;: true, &quot;Brave&quot;: true, &quot;Firefox&quot;: true },
+  &quot;SkipIfRunning&quot;: true
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Browsers.&lt;Name&gt;</code></td><td><code>true</code></td><td>turn individual browsers on or off</td></tr>
+<tr><td><code>SkipIfRunning</code></td><td><code>true</code></td><td>skip a browser while it is running. <code>false</code> = clean anyway, locked files stay</td></tr>
+</tbody></table></div>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Browser is running</td><td>it is skipped (&quot;skipped - browser is running&quot;). Close the browser completely first.</td></tr>
+<tr><td><strong>Edge is almost always running</strong></td><td>Edge stays active in the background because of &quot;Startup boost&quot; and &quot;Background extensions&quot;. Turn them off at <code>edge://settings/system</code>, or quit Edge from the notification area.</td></tr>
+<tr><td><code>SkipIfRunning: false</code></td><td>half-emptied caches are possible. Browsers repair this themselves, but if in doubt close them.</td></tr>
+<tr><td>Without admin rights</td><td>only your own user profile</td></tr>
+<tr><td>Other browser (Opera, Vivaldi …)</td><td>not detected – add its cache folders to <a href="module-temp.html#adding-your-own-folders">Temporary files</a> instead</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-temp.html">Temporary files</a> – add caches of other programs</li><li><a href="module-dns.html">DNS cache</a> – also helpful when web pages do not load correctly</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-browser.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

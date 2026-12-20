@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrapCleaner Wiki – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/index.html" hreflang="de">Deutsch</a></div>
+<a href="index.html" class="active">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>CrapCleaner Wiki</h1>
+<p>Quick overview of all ways to use and configure CrapCleaner. Every module has its own article: what it does, how to configure it, when to use it and where problems can occur.</p>
+<h2 id="getting-started">Getting started</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Article</th><th>What it covers</th><th>Read it if …</th></tr></thead><tbody>
+<tr><td><a href="usage.html">Usage</a></td><td>starting, menu, parameters, Task Scheduler, logs, language</td><td>you use CrapCleaner for the first time or want to automate it</td></tr>
+<tr><td><a href="configuration.html">Configuration</a></td><td>structure and rules of config.json, saved selection, language</td><td>you want to change settings permanently or config.json reports an error</td></tr>
+<tr><td><a href="config-editor.html">Config editor</a></td><td>edit config.json in the browser (<code>c</code> in the menu, <code>Start-ConfigEditor.bat</code>), with validation and backup</td><td>you want to change options or temp folders without writing JSON by hand</td></tr>
+<tr><td><a href="projectcleaner.html">ProjectCleaner</a></td><td>separate tool (<code>Start-ProjectCleaner.bat</code>): deletes <code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code> in repositories</td><td>Visual Studio or Rider build stale states after a branch switch, or build folders take up a lot of space</td></tr>
+</tbody></table></div>
+<h2 id="modules">Modules</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Article</th><th>What it does</th><th>Read it if …</th><th>Related</th></tr></thead><tbody>
+<tr><td><a href="module-updates.html">Program updates</a></td><td>updates all programs with winget</td><td>you want to update programs or exclude some of them</td><td><a href="module-repair.html">Repair</a></td></tr>
+<tr><td><a href="module-repair.html">Repair system files</a></td><td>DISM + SFC repair damaged Windows files</td><td>Windows crashes, misbehaves or updates fail</td><td><a href="module-winsxs.html">WinSxS</a>, <a href="module-wucache.html">Update cache</a></td></tr>
+<tr><td><a href="module-temp.html">Temporary files</a></td><td>empties temp and cache folders from a freely extendable list</td><td>you want to add <strong>your own folders</strong> for other programs</td><td><a href="module-browser.html">Browser</a>, <a href="module-errors.html">Error reports</a>, <a href="extending.html">Extending</a></td></tr>
+<tr><td><a href="module-browser.html">Browser cache</a></td><td>empties the caches of Chrome, Edge, Brave, Firefox</td><td>the browser is skipped or web pages load incorrectly</td><td><a href="module-temp.html">Temp</a>, <a href="module-dns.html">DNS</a></td></tr>
+<tr><td><a href="module-recyclebin.html">Recycle bin</a></td><td>empties the recycle bin, optionally only certain drives</td><td>you want to empty the recycle bin automatically</td><td><a href="module-diskcleanup.html">Disk Cleanup</a></td></tr>
+<tr><td><a href="module-wucache.html">Windows Update cache</a></td><td>deletes downloaded update packages</td><td>Windows Update hangs or the cache is very large</td><td><a href="module-diskcleanup.html">Disk Cleanup</a>, <a href="module-winsxs.html">WinSxS</a></td></tr>
+<tr><td><a href="module-errors.html">Error reports &amp; dumps</a></td><td>deletes error reports and crash memory dumps</td><td>you are investigating crashes (then do <strong>not</strong> delete)</td><td><a href="module-repair.html">Repair</a>, <a href="module-temp.html">Temp</a></td></tr>
+<tr><td><a href="module-prefetch.html">Prefetch</a></td><td>deletes the Windows startup acceleration files</td><td>you are thinking about enabling it – usually better not</td><td><a href="module-temp.html">Temp</a></td></tr>
+<tr><td><a href="module-diskcleanup.html">Disk Cleanup</a></td><td>Windows cleanmgr with automatically set categories</td><td>you need a lot of space or want to exclude categories</td><td><a href="module-winsxs.html">WinSxS</a>, <a href="module-wucache.html">Update cache</a>, <a href="module-recyclebin.html">Recycle bin</a></td></tr>
+<tr><td><a href="module-winsxs.html">WinSxS cleanup</a></td><td>cleans up the component store after updates</td><td>you want to enable <code>ResetBase</code> or DISM reports errors</td><td><a href="module-diskcleanup.html">Disk Cleanup</a>, <a href="module-repair.html">Repair</a></td></tr>
+<tr><td><a href="module-dns.html">DNS cache</a></td><td>flushes the DNS cache</td><td>a web page cannot be reached after a change</td><td><a href="module-browser.html">Browser</a></td></tr>
+</tbody></table></div>
+<h2 id="which-module-for-what">Which module for what?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Goal</th><th>Modules</th></tr></thead><tbody>
+<tr><td>Free space quickly and safely</td><td><a href="module-temp.html">Temporary files</a>, <a href="module-browser.html">Browser cache</a>, <a href="module-errors.html">Error reports</a></td></tr>
+<tr><td>Free a lot of space on <code>C:</code></td><td>additionally <a href="module-diskcleanup.html">Disk Cleanup</a>, <a href="module-winsxs.html">WinSxS</a>, <a href="module-wucache.html">Update cache</a></td></tr>
+<tr><td>Windows has problems</td><td><a href="module-repair.html">Repair system files</a>, then <a href="module-wucache.html">Update cache</a></td></tr>
+<tr><td>Web pages load incorrectly</td><td><a href="module-browser.html">Browser cache</a>, <a href="module-dns.html">DNS cache</a></td></tr>
+<tr><td>Build problems with Visual Studio / Rider</td><td>no module, but the separate tool <a href="projectcleaner.html">ProjectCleaner</a></td></tr>
+<tr><td>Weekly, automatically</td><td>factory setting, without <a href="module-repair.html">Repair</a> and <a href="module-updates.html">Updates</a></td></tr>
+</tbody></table></div>
+<h2 id="modules-with-special-requirements">Modules with special requirements</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Requirement</th><th>Modules</th></tr></thead><tbody>
+<tr><td>Admin rights only</td><td><a href="module-repair.html">Repair</a>, <a href="module-wucache.html">Update cache</a>, <a href="module-prefetch.html">Prefetch</a>, <a href="module-diskcleanup.html">Disk Cleanup</a>, <a href="module-winsxs.html">WinSxS</a></td></tr>
+<tr><td>Limited without admin</td><td><a href="module-temp.html">Temp</a>, <a href="module-browser.html">Browser</a>, <a href="module-errors.html">Error reports</a> (own profile only)</td></tr>
+<tr><td>Cannot be undone</td><td><a href="module-recyclebin.html">Recycle bin</a>, <a href="module-winsxs.html">WinSxS with ResetBase</a>, <a href="module-diskcleanup.html#recommended-exclusions">Disk Cleanup with &quot;Previous Installations&quot;</a></td></tr>
+<tr><td>Long run time</td><td><a href="module-repair.html">Repair</a>, <a href="module-updates.html">Updates</a>, <a href="module-diskcleanup.html">Disk Cleanup</a>, <a href="module-winsxs.html">WinSxS</a></td></tr>
+<tr><td>Program must be closed</td><td><a href="module-browser.html">Browser cache</a>, <a href="module-updates.html">Updates</a></td></tr>
+</tbody></table></div>
+<h2 id="build-a-command">Build a command</h2>
+<p>Check modules, choose options and copy the finished command, e.g. for the Task Scheduler.</p>
+<div id="generator">
+  <div class="btnrow">
+    <button class="btn" type="button" data-set="default">Factory setting</button>
+    <button class="btn" type="button" data-set="all">All</button>
+    <button class="btn" type="button" data-set="none">None</button>
+  </div>
+  <div class="builder" id="builder"></div>
+  <div class="opts">
+    <label><input type="checkbox" id="optAnalyze" checked> analyze only (<code>-Analyze</code>)</label>
+    <label><input type="checkbox" id="optYes"> without confirmation (<code>-Yes</code>)</label>
+    <label><input type="checkbox" id="optNoElevate"> without admin rights (<code>-NoElevate</code>)</label>
+    <label><input type="checkbox" id="optBat"> start via the .bat</label>
+  </div>
+  <div class="codeblock"><pre><code id="cmdOut"></code></pre></div>
+  <div class="note" id="cmdWarn" hidden></div>
+</div>
+<script>window.CC_MODULES = [{"id":"updates","name":"Program updates (winget)","def":false,"admin":false},{"id":"repair","name":"Repair system files","def":false,"admin":true},{"id":"temp","name":"Temporary files","def":true,"admin":false},{"id":"browser","name":"Browser cache","def":true,"admin":false},{"id":"recyclebin","name":"Empty recycle bin","def":false,"admin":false},{"id":"wucache","name":"Windows Update cache","def":false,"admin":true},{"id":"errors","name":"Error reports \u0026 dumps","def":true,"admin":false},{"id":"prefetch","name":"Prefetch","def":false,"admin":true},{"id":"diskcleanup","name":"Disk Cleanup","def":true,"admin":true},{"id":"winsxs","name":"WinSxS cleanup","def":true,"admin":true},{"id":"dns","name":"Flush DNS cache","def":true,"admin":false}];</script>
+<h2 id="further-reading">Further reading</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Article</th><th>What it covers</th><th>Read it if …</th></tr></thead><tbody>
+<tr><td><a href="extending.html">Extending</a></td><td>writing your own modules, texts in both languages, helper functions</td><td>a folder entry in Temp is not enough</td></tr>
+</tbody></table></div>
+
+</article>
+<footer>Generated from <code>en/index.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Papierkorb – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-recyclebin.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html" class="active">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Papierkorb</h1>
+<p>Leert den Papierkorb des aktuellen Benutzers auf allen oder ausgewählten lokalen Laufwerken.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>recyclebin</code></td></tr>
+<tr><td>Datei</td><td><code>modules\40-RecycleBin.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>aus</td></tr>
+<tr><td>Adminrechte</td><td>nein</td></tr>
+<tr><td>Dauer</td><td>Sekunden</td></tr>
+<tr><td>Rückgängig</td><td><strong>nein</strong> – Dateien sind endgültig gelöscht</td></tr>
+<tr><td>Analyse</td><td>Größe und Anzahl der Dateien pro Laufwerk</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<p>Es misst den Inhalt des Papierkorbs pro Laufwerk und leert ihn anschließend mit der Windows-Funktion <code>Clear-RecycleBin</code>. Ein leerer Papierkorb wird als „leer“ angezeigt und nicht angefasst.</p>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Wenn du sicher bist, dass nichts mehr aus dem Papierkorb gebraucht wird.</li><li>Ist standardmäßig <strong>aus</strong>, weil der Papierkorb die letzte Rettung für versehentlich gelöschte Dateien ist.</li><li>Bei automatischen Läufen mit <code>-Yes</code> gut überlegen.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;recyclebin&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;Drives&quot;: []          // z. B. [&quot;C&quot;, &quot;D&quot;] - leer = alle lokalen Laufwerke
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Drives</code></td><td><code>[]</code></td><td>nur diese Laufwerksbuchstaben. Leer = alle lokalen Festplatten</td></tr>
+</tbody></table></div>
+<p>USB-Sticks und Netzlaufwerke werden nie bereinigt.</p>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td><strong>Admin-Anmeldung mit anderem Konto</strong></td><td>Bestätigst du die UAC-Abfrage mit einem *anderen* Administratorkonto, läuft CrapCleaner als dieses Konto – geleert wird dann dessen Papierkorb, nicht deiner. Mit <code>-NoElevate</code> starten oder unter dem eigenen Admin-Konto arbeiten.</td></tr>
+<tr><td>Papierkorb anderer Benutzer</td><td>wird nie geleert, nur der des ausführenden Kontos</td></tr>
+<tr><td>Fehler beim Leeren</td><td>wird mit „Fehler: …“ in der Ergebniszeile angezeigt</td></tr>
+</tbody></table></div>
+<div class="note">Die Datenträgerbereinigung hat eine eigene Papierkorb-Kategorie. Sie ist dort absichtlich ausgeschlossen (<code>Exclude</code>), damit nur dieses Modul über den Papierkorb entscheidet.</div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-diskcleanup.html">Datenträgerbereinigung</a> – schließt den Papierkorb über <code>Exclude</code> aus</li><li><a href="usage.html#automatisch-ausfuehren-aufgabenplanung">Bedienung</a> – Vorsicht bei automatischen Läufen</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-recyclebin.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

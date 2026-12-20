@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program updates – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-updates.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html" class="active">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Program updates</h1>
+<p>Updates all installed programs with the Windows package manager <code>winget</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>updates</code></td></tr>
+<tr><td>File</td><td><code>modules\10-AppUpdates.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>off</td></tr>
+<tr><td>Admin rights</td><td>no – individual installers may ask via UAC themselves</td></tr>
+<tr><td>Duration</td><td>minutes, depending on the number of updates</td></tr>
+<tr><td>Undo</td><td>no (older versions must be installed by hand)</td></tr>
+<tr><td>Analysis</td><td>list of all available updates (<code>winget upgrade</code>)</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<ul><li><strong>Analyze:</strong> <code>winget upgrade</code> shows all programs for which an update is available.</li><li><strong>Clean:</strong> <code>winget upgrade --all</code> installs all of these updates. License agreements are accepted automatically.</li></ul>
+<p>The module runs first, so that the cleanup modules also clean up after the installers.</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>Occasionally, to keep all programs up to date at once.</li><li><strong>Always analyze</strong> first to see what will be updated.</li><li>Not in automatic runs if programs could be open.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;updates&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;Silent&quot;: false,
+  &quot;IncludeUnknown&quot;: false,
+  &quot;ExtraArguments&quot;: &quot;&quot;
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Silent</code></td><td><code>false</code></td><td>run installers without windows (<code>--silent</code>)</td></tr>
+<tr><td><code>IncludeUnknown</code></td><td><code>false</code></td><td>also update programs whose version winget does not know (<code>--include-unknown</code>)</td></tr>
+<tr><td><code>ExtraArguments</code></td><td><code>&quot;&quot;</code></td><td>further parameters, e.g. <code>&quot;--scope machine&quot;</code></td></tr>
+</tbody></table></div>
+<h3 id="excluding-programs-from-updates">Excluding programs from updates</h3>
+<p>This is not done in config.json but directly in winget:</p>
+<div class="codeblock"><pre><code>winget pin add --id Mozilla.Firefox     # exclude
+winget pin list                         # show all exceptions
+winget pin remove --id Mozilla.Firefox  # remove the exception</code></pre></div>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>&quot;winget not found&quot;</td><td>install &quot;App Installer&quot; from the Microsoft Store</td></tr>
+<tr><td>Program is open</td><td>the update fails or the installer asks to close the program</td></tr>
+<tr><td>Installers ask questions</td><td>without <code>Silent</code> installer windows appear that need confirmation</td></tr>
+<tr><td>Update changes behavior</td><td>every program is updated – protect important programs with <code>winget pin</code></td></tr>
+<tr><td>First run</td><td>winget may ask for source agreements – they are accepted automatically</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-repair.html">Repair system files</a> – the other module with a long run time</li><li><a href="usage.html#running-automatically-task-scheduler">Usage</a> – why this module does not belong in automatic runs</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-updates.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

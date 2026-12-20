@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Config editor – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/config-editor.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html" class="active">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Config editor</h1>
+<p>Edits <code>config.json</code> comfortably in the browser: all modules, the folder list of the temporary files and ProjectCleaner, with validation and a backup before every save.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td>File</td><td><code>ConfigEditor.ps1</code>, starter <code>Start-ConfigEditor.bat</code></td></tr>
+<tr><td>Call from the menus</td><td><code>c</code> in the menu of CrapCleaner and ProjectCleaner</td></tr>
+<tr><td>Admin rights</td><td>no</td></tr>
+<tr><td>Installation</td><td>none, runs with Windows PowerShell 5.1 and the default browser (portable)</td></tr>
+<tr><td>Backups</td><td><code>backup\config_&lt;date&gt;_&lt;time&gt;.json</code>, count via <code>General.MaxBackups</code> (default 20, oldest goes first)</td></tr>
+</tbody></table></div>
+<h2 id="starting">Starting</h2>
+<ul><li><strong>From the menu:</strong> press <code>c</code> in CrapCleaner or ProjectCleaner. The menu waits until the editor ends and then reloads the configuration automatically. Afterwards analyze or clean as usual.</li><li><strong>On its own:</strong> double-click <code>Start-ConfigEditor.bat</code>.</li><li><code>n</code> in the menu still opens <code>config.json</code> in Notepad (for errors the editor cannot read).</li></ul>
+<p>The console window shows the address of the page (<code>http://127.0.0.1:&lt;port&gt;/?t=&lt;key&gt;</code>). If the browser does not open by itself, open this address by hand.</p>
+<h2 id="using-it">Using it</h2>
+<ul><li><strong>On the left</strong> are the sections: General, the modules (green dot = checked in the menu) and ProjectCleaner.</li><li><strong>On the right</strong> are the options of the selected section, each with a short explanation and the default value. &quot;In the wiki&quot; opens the matching article in a new tab.</li><li><strong>Lists</strong> (e.g. <code>Exclude</code>, <code>Repositories</code>): one entry per line. Write backslashes normally (<code>C:\Folder</code>), the editor doubles them for JSON.</li><li><strong>Temporary files:</strong> every folder is a card with path, display name, file pattern, minimum age, &quot;active&quot; and &quot;subfolders&quot;. &quot;Add from template&quot; offers ready-made entries (shader caches, Discord, Teams, program logs). Empty fields mean the default value.</li><li><strong>Save</strong> (or Ctrl+S) writes the file. <strong>Discard / reload</strong> fetches the state from disk.</li><li><strong>Done</strong> ends the editor. Closing the tab or Enter in the console window also ends it.</li><li><strong>Language:</strong> page and messages appear in the language from <code>General.Language</code>. If you change it under &quot;General&quot;, the page switches right after saving. The wiki links open the wiki in the same language.</li></ul>
+<h2 id="saving">Saving</h2>
+<ol><li><strong>Validation:</strong> types and limits (e.g. <code>Profile</code> 0–9999), required path for folders, drive letters for the recycle bin. Protected folders (drive root, <code>C:\Windows</code>, user profiles …) are rejected because they are never emptied or searched anyway. Errors are shown at the top and at the field, the section is marked with <strong>!</strong> on the left. The file is only saved when everything is correct.</li><li><strong>Notes</strong> (folders not found) do not prevent saving.</li><li><strong>External change:</strong> if the file was changed elsewhere since it was loaded (e.g. in Notepad), the editor does not save but offers &quot;Reload&quot;.</li><li><strong>Backup:</strong> the previous file is copied to <code>backup\</code>. If there are more than <code>General.MaxBackups</code>, the oldest is deleted (ring buffer, <code>0</code> = keep all).</li><li>Plain JSON is written in a fixed order, <code>&quot;Enabled&quot;</code> always as the first entry of a module. Unknown entries are kept.</li></ol>
+<div class="note">config.json contains <strong>no comments</strong> afterwards. If the file still contains comments when it is opened, the editor points this out; the commented version is in <code>backup\</code> after the first save. The explanations are in the editor and in this wiki.</div>
+<h2 id="security">Security</h2>
+<ul><li>The web server listens on <code>127.0.0.1</code> only, so it cannot be reached from other computers.</li><li>Every request needs the random key from the address. Other web pages in the browser therefore cannot change the file.</li><li>The browser is opened via <code>explorer.exe</code> and therefore always runs <strong>without</strong> admin rights, even if the editor was started from the CrapCleaner menu with admin rights.</li></ul>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>no difference, the editor does not need any</td></tr>
+<tr><td>config.json is invalid (e.g. single backslash from Notepad)</td><td>the editor shows the error message and does not allow editing. Fix it in Notepad with <code>n</code> in the menu, see <a href="configuration.html#errors-in-config-json">Configuration</a></td></tr>
+<tr><td>Browser does not open</td><td>open the address from the console window by hand in the browser</td></tr>
+<tr><td>Tab forgotten in the background</td><td>after 10 minutes without a sign of life from the page the editor ends</td></tr>
+<tr><td>Ctrl+C in the console window</td><td>also ends the menu. Better use &quot;Done&quot; or Enter</td></tr>
+<tr><td>Unsaved changes when closing</td><td>the browser asks. &quot;Done&quot; asks as well</td></tr>
+<tr><td>Saving reports &quot;changed outside the editor&quot;</td><td>someone changed the file in the meantime. Reload, repeat your changes</td></tr>
+<tr><td>Restore an old version</td><td>copy a file from <code>backup\</code> over <code>config.json</code></td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="configuration.html">Configuration</a> – structure of config.json and all general rules</li><li><a href="module-temp.html#adding-your-own-folders">Temporary files</a> – fields and placeholders of the folder list</li><li><a href="projectcleaner.html#configuration">ProjectCleaner</a> – meaning of the ProjectCleaner options</li><li><a href="extending.html">Extending</a> – how a new module shows its options in the editor</li><li><a href="usage.html">Usage</a> – menu keys</li></ul>
+
+</article>
+<footer>Generated from <code>en/config-editor.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

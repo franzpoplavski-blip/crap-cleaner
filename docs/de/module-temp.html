@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporäre Dateien – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-temp.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html" class="active">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Temporäre Dateien</h1>
+<p>Leert Temp- und Cache-Ordner aus einer frei erweiterbaren Liste – das Kernmodul von CrapCleaner.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>temp</code></td></tr>
+<tr><td>Datei</td><td><code>modules\20-TempFiles.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>an</td></tr>
+<tr><td>Adminrechte</td><td>teilweise – ohne Admin nur das eigene Profil, <code>C:\Windows\Temp</code> nicht</td></tr>
+<tr><td>Dauer</td><td>Sekunden</td></tr>
+<tr><td>Rückgängig</td><td>nein</td></tr>
+<tr><td>Analyse</td><td>zeigt Größe und Anzahl der Dateien pro Ordner</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<p>Es geht alle Einträge in <code>temp.Folders</code> durch und löscht darin Dateien, die älter als <code>MinAgeHours</code> sind. Danach werden leere Unterordner entfernt. Der Ordner selbst bleibt immer bestehen, damit seine Berechtigungen erhalten bleiben.</p>
+<p>Vorkonfiguriert sind:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eintrag</th><th>Pfad</th></tr></thead><tbody>
+<tr><td>Windows\Temp</td><td><code>%windir%\Temp</code></td></tr>
+<tr><td>Benutzer-Temp</td><td><code>{USER}\AppData\Local\Temp</code> (jedes Benutzerprofil)</td></tr>
+<tr><td>Internet-Cache</td><td><code>{USER}\AppData\Local\Microsoft\Windows\INetCache</code> (ohne Mindestalter)</td></tr>
+</tbody></table></div>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li><strong>Regelmäßig</strong>, z. B. wöchentlich – das Modul ist durch das Mindestalter ungefährlich.</li><li>Wenn ein Programm seinen Cache nicht selbst aufräumt: Ordner in die Liste aufnehmen.</li><li><strong>Nicht</strong> mit <code>MinAgeHours: 0</code> für <code>Temp</code>, während Installationen laufen.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>MinAgeHours</code></td><td><code>24</code></td><td>Nur Dateien löschen, die älter sind (gilt für alle Ordner ohne eigenen Wert). <code>0</code> = alles</td></tr>
+<tr><td><code>Folders</code></td><td>3 Einträge</td><td>Liste der Ordner, siehe unten</td></tr>
+</tbody></table></div>
+<h3 id="adding-your-own-folders">Eigene Ordner hinzufügen</h3>
+<p>Unter <code>Modules.temp.Folders</code> eine Zeile ergänzen:</p>
+<div class="codeblock"><pre><code>&quot;Folders&quot;: [
+  { &quot;Label&quot;: &quot;Windows\\Temp&quot;, &quot;Path&quot;: &quot;%windir%\\Temp&quot; },
+  { &quot;Label&quot;: &quot;Discord-Cache&quot;, &quot;Path&quot;: &quot;{USER}\\AppData\\Roaming\\discord\\Cache&quot;, &quot;MinAgeHours&quot;: 0 },
+  { &quot;Label&quot;: &quot;Meine Logs&quot;,    &quot;Path&quot;: &quot;C:\\Tools\\MeinProgramm\\Logs&quot;, &quot;Pattern&quot;: [&quot;*.log&quot;, &quot;*.old&quot;], &quot;MinAgeHours&quot;: 168 },
+]</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Feld</th><th>Pflicht</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Path</code></td><td>ja</td><td>Ordnerpfad (Platzhalter siehe unten)</td></tr>
+<tr><td><code>Label</code></td><td>nein</td><td>Anzeigename, Standard: der Pfad</td></tr>
+<tr><td><code>Pattern</code></td><td>nein</td><td>Dateimuster als Text oder Liste, z. B. <code>[&quot;*.log&quot;]</code>. Standard: alle Dateien</td></tr>
+<tr><td><code>MinAgeHours</code></td><td>nein</td><td>Mindestalter nur für diesen Ordner</td></tr>
+<tr><td><code>Recurse</code></td><td>nein</td><td>Unterordner einbeziehen. Standard: <code>true</code></td></tr>
+<tr><td><code>Enabled</code></td><td>nein</td><td>Eintrag aktiv. Standard: <code>true</code></td></tr>
+</tbody></table></div>
+<h3 id="placeholders-in-paths">Platzhalter in Pfaden</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Platzhalter</th><th>Bedeutung</th><th>Beispiel</th></tr></thead><tbody>
+<tr><td><code>%VARIABLE%</code></td><td>Windows-Umgebungsvariable</td><td><code>%windir%\\Temp</code>, <code>%LOCALAPPDATA%\\App\\Cache</code></td></tr>
+<tr><td><code>{USER}</code></td><td>wird für <strong>jedes</strong> Benutzerprofil eingesetzt</td><td><code>{USER}\\AppData\\Local\\Temp</code></td></tr>
+<tr><td><code>*</code> und <code>?</code></td><td>Platzhalter für Ordnernamen</td><td><code>{USER}\\AppData\\Local\\Packages\\MSTeams_*\\...</code></td></tr>
+</tbody></table></div>
+<p><code>%LOCALAPPDATA%</code> und <code>%TEMP%</code> gelten nur für den angemeldeten Benutzer. Für alle Benutzer <code>{USER}\\AppData\\Local\\...</code> verwenden.</p>
+<p>Im <a href="config-editor.html">Config-Editor</a> bietet „Aus Vorlage hinzufügen“ fertige Einträge an: Windows\Temp, Benutzer-Temp, Internet-Cache, DirectX- und NVIDIA-Shader-Cache, Discord, Teams und ein Beispiel für Programm-Logs mit <code>Pattern</code>. Dort ist jeder Ordner eine Karte, Backslashes werden nicht verdoppelt.</p>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>Nur das eigene Profil. <code>C:\Windows\Temp</code> wird nicht gelesen.</td></tr>
+<tr><td>Dateien in Benutzung</td><td>werden übersprungen und als „in Benutzung/übersprungen“ gezählt – normal</td></tr>
+<tr><td>Geschützter Pfad eingetragen</td><td>wird mit „GESPERRT“ übersprungen (Laufwerkswurzeln, <code>C:\Windows</code>, Programme, ProgramData, Benutzerprofile mit Desktop/Dokumente/Downloads)</td></tr>
+<tr><td>Ordner existiert nicht</td><td>wird ohne Meldung übersprungen</td></tr>
+<tr><td>Einfacher Backslash im Pfad</td><td>config.json ist fehlerhaft und CrapCleaner startet nicht</td></tr>
+<tr><td>Programm-Cache geleert, während das Programm läuft</td><td>gesperrte Dateien bleiben; das Programm baut den Cache neu auf, erster Start evtl. langsamer</td></tr>
+</tbody></table></div>
+<div class="note">Gelöschte Dateien landen <strong>nicht</strong> im Papierkorb. Eigene Einträge vorher immer mit <code>a</code> (Analysieren) prüfen.</div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-browser.html">Browser-Cache</a> – Browser-Caches mit Prüfung, ob der Browser läuft</li><li><a href="module-errors.html">Fehlerberichte &amp; Dumps</a> – weitere Wegwerf-Dateien von Windows</li><li><a href="module-diskcleanup.html">Datenträgerbereinigung</a> – Windows' eigene Bereinigung, überschneidet sich teilweise</li><li><a href="extending.html">Erweitern</a> – wann ein eigenes Modul statt eines Ordner-Eintrags sinnvoll ist</li><li><a href="configuration.html">Konfiguration</a></li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-temp.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

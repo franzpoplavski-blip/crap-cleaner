@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinSxS-Bereinigung – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-winsxs.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html" class="active">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>WinSxS-Bereinigung</h1>
+<p>Räumt den Windows-Komponentenspeicher (<code>C:\Windows\WinSxS</code>) auf und entfernt durch Updates ersetzte Komponenten.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>winsxs</code></td></tr>
+<tr><td>Datei</td><td><code>modules\85-ComponentStore.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>an</td></tr>
+<tr><td>Adminrechte</td><td><strong>ja</strong></td></tr>
+<tr><td>Dauer</td><td>Sekunden bis 30 Minuten</td></tr>
+<tr><td>Rückgängig</td><td>ohne <code>ResetBase</code> unkritisch; mit <code>ResetBase</code> <strong>nicht</strong></td></tr>
+<tr><td>Analyse</td><td>echte Analyse mit <code>DISM /AnalyzeComponentStore</code> (zeigt, ob sich eine Bereinigung lohnt)</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<ul><li><strong>Analyse:</strong> <code>DISM /Online /Cleanup-Image /AnalyzeComponentStore</code> zeigt die Größe des Komponentenspeichers und ob eine Bereinigung empfohlen wird.</li><li><strong>Bereinigen:</strong> <code>DISM /Online /Cleanup-Image /StartComponentCleanup</code> entfernt ersetzte Komponenten, die älter als etwa 30 Tage sind. Mit <code>ResetBase</code> zusätzlich alle ersetzten Versionen.</li></ul>
+<p>Der Platzgewinn wird über den freien Speicher auf <code>C:</code> gemessen.</p>
+<div class="note">Der Explorer zeigt WinSxS viel größer an, als es ist – viele Dateien sind nur Verweise auf Dateien in <code>C:\Windows</code>. Aussagekräftig ist nur die DISM-Analyse.</div>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Nach mehreren Monaten mit Windows-Updates.</li><li>Wenn die Analyse „Bereinigung des Komponentenspeichers empfohlen: Ja“ meldet.</li><li>Läuft die <a href="module-diskcleanup.html">Datenträgerbereinigung</a> vorher, ist oft schon alles erledigt – das Modul ist dann in Sekunden fertig und meldet 0 B.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;winsxs&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;ResetBase&quot;: false
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>ResetBase</code></td><td><code>false</code></td><td>zusätzlich <code>/ResetBase</code>: mehr Platz, aber installierte Updates lassen sich <strong>nicht mehr deinstallieren</strong></td></tr>
+</tbody></table></div>
+<p>Ist <code>ResetBase</code> aktiv, wird das Modul im Menü mit <strong>!</strong> markiert und vor dem Bereinigen gewarnt.</p>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>Modul wird übersprungen</td></tr>
+<tr><td><code>ResetBase: true</code></td><td>Ein fehlerhaftes Update kann nicht mehr entfernt werden. Nur bei stabilem System nutzen.</td></tr>
+<tr><td>Neustart für Updates ausstehend</td><td>DISM bricht ggf. mit Fehler ab – erst neu starten</td></tr>
+<tr><td>DISM meldet Fehler (ExitCode ungleich 0)</td><td>Details in <code>C:\Windows\Logs\DISM\dism.log</code>. Bei Beschädigung zuerst <a href="module-repair.html">Systemdateien reparieren</a>.</td></tr>
+<tr><td>Lange Laufzeit, Fortschritt bleibt stehen</td><td>normal, DISM bleibt oft lange bei einem Prozentwert – nicht abbrechen</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-diskcleanup.html">Datenträgerbereinigung</a> – „Windows Update-Bereinigung“ macht Ähnliches</li><li><a href="module-repair.html">Systemdateien reparieren</a> – repariert den Komponentenspeicher, falls er beschädigt ist</li><li><a href="module-wucache.html">Windows-Update-Cache</a> – heruntergeladene Update-Pakete</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-winsxs.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

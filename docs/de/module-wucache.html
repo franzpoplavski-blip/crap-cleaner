@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows-Update-Cache – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-wucache.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html" class="active">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Windows-Update-Cache</h1>
+<p>Löscht bereits heruntergeladene Update-Pakete und den Cache der Übermittlungsoptimierung.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>wucache</code></td></tr>
+<tr><td>Datei</td><td><code>modules\50-WindowsUpdateCache.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>aus</td></tr>
+<tr><td>Adminrechte</td><td><strong>ja</strong></td></tr>
+<tr><td>Dauer</td><td>Sekunden bis wenige Minuten</td></tr>
+<tr><td>Rückgängig</td><td>nein – fehlende Pakete lädt Windows Update bei Bedarf neu</td></tr>
+<tr><td>Analyse</td><td>Größe des Download-Caches; Übermittlungsoptimierung erst beim Bereinigen messbar</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<ol><li><strong>Download-Cache</strong> (<code>C:\Windows\SoftwareDistribution\Download</code>): Stoppt kurz die Dienste Windows Update (<code>wuauserv</code>) und BITS, leert den Ordner und startet die Dienste wieder – aber nur die, die vorher liefen.</li><li><strong>Übermittlungsoptimierung</strong>: Löscht über <code>Delete-DeliveryOptimizationCache</code> Update-Daten, die Windows mit anderen PCs teilt. Der Platz wird über den freien Speicher auf <code>C:</code> gemessen.</li></ol>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Wenn Windows Update hängt oder Updates immer wieder fehlschlagen – ein frischer Download hilft oft.</li><li>Nach großen Funktionsupdates, wenn der Cache mehrere GB belegt.</li><li><strong>Nicht</strong> während Windows Updates installiert oder ein Neustart für Updates aussteht.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;wucache&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;CleanDownloadCache&quot;: true,
+  &quot;CleanDeliveryOptimization&quot;: true
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>CleanDownloadCache</code></td><td><code>true</code></td><td><code>SoftwareDistribution\Download</code> leeren</td></tr>
+<tr><td><code>CleanDeliveryOptimization</code></td><td><code>true</code></td><td>Cache der Übermittlungsoptimierung leeren</td></tr>
+</tbody></table></div>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>Modul wird übersprungen</td></tr>
+<tr><td>Windows installiert gerade Updates</td><td>Download-Cache wird automatisch übersprungen („TrustedInstaller läuft“)</td></tr>
+<tr><td>Dienst lässt sich nicht stoppen</td><td>Download-Cache wird übersprungen, Meldung in der Ergebniszeile</td></tr>
+<tr><td>Anstehende Updates</td><td>müssen neu heruntergeladen werden</td></tr>
+<tr><td>Platzmessung Übermittlungsoptimierung</td><td>ungenau, wenn parallel andere Programme schreiben oder löschen</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-diskcleanup.html">Datenträgerbereinigung</a> – „Windows Update-Bereinigung“ entfernt alte installierte Updates</li><li><a href="module-winsxs.html">WinSxS-Bereinigung</a> – räumt den Komponentenspeicher nach Updates auf</li><li><a href="module-repair.html">Systemdateien reparieren</a> – wenn Updates wegen beschädigter Systemdateien scheitern</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-wucache.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

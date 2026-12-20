@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Konfiguration – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/configuration.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html" class="active">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Konfiguration</h1>
+<p>Alle Einstellungen und die gespeicherte Modulauswahl stehen in <code>config.json</code> im Hauptordner.</p>
+<h2 id="standarddatei-und-eigene-einstellungen">Standarddatei und eigene Einstellungen</h2>
+<p><code>config.json</code> gehört zum jeweiligen Gerät und ist <strong>nicht</strong> im Git-Repository (<code>.gitignore</code>). Im Repository liegt nur die Vorlage <code>config.default.json</code> mit den Standardeinstellungen. Fehlt <code>config.json</code>, legen CrapCleaner, ProjectCleaner und der Config-Editor sie beim Start als Kopie der Vorlage an und melden das.</p>
+<ul><li>Eigene Pfade, Repositories oder andere persönliche Angaben nur in <code>config.json</code> eintragen, nie in <code>config.default.json</code>.</li><li>Neue Optionen mit ihrem Standardwert auch in <code>config.default.json</code> ergänzen, damit neue Geräte sie bekommen. Bestehende <code>config.json</code>-Dateien werden nicht angepasst; fehlende Optionen gelten mit ihrem Standard aus dem Code.</li><li>Zurück auf Werkseinstellung: <code>config.json</code> löschen (oder umbenennen) und neu starten.</li></ul>
+<h2 id="bearbeiten">Bearbeiten</h2>
+<p>Am einfachsten mit dem <a href="config-editor.html">Config-Editor</a> im Browser: <code>c</code> im Menü oder <code>Start-ConfigEditor.bat</code>. Er prüft die Eingaben, legt vor jedem Speichern eine Sicherung in <code>backup\</code> an und schreibt die Datei als reines JSON <strong>ohne Kommentare</strong>. Die Erklärungen zu jeder Option stehen im Editor und in den Wiki-Artikeln.</p>
+<p>Von Hand bearbeiten geht weiterhin (<code>n</code> im Menü öffnet Notepad). Dann gelten die Grundregeln unten.</p>
+<h2 id="grundregeln">Grundregeln</h2>
+<ul><li>Kommentare mit <code>//</code> oder <code>/* ... */</code> werden beim Lesen ignoriert, der Config-Editor entfernt sie aber beim Speichern.</li><li>Ein Komma nach dem letzten Listeneintrag ist erlaubt.</li><li>In Pfaden jeden Backslash doppelt schreiben: <code>&quot;C:\\Programme\\Test&quot;</code> (im Config-Editor nicht nötig).</li><li>Jedes Modul hat einen eigenen Block unter <code>&quot;Modules&quot;</code>, benannt nach seiner ID (z. B. <code>&quot;temp&quot;</code>).</li><li>Fehlt eine Option, nimmt das Modul seinen eingebauten Standardwert.</li></ul>
+<h2 id="aufbau">Aufbau</h2>
+<div class="codeblock"><pre><code>{
+  &quot;General&quot;: {
+    &quot;Language&quot;: &quot;auto&quot;,
+    &quot;LogRetentionDays&quot;: 30,
+    &quot;MaxLogFiles&quot;: 50,
+    &quot;MaxBackups&quot;: 20,
+    &quot;SaveSelection&quot;: true
+  },
+  &quot;Modules&quot;: {
+    &quot;temp&quot;: {
+      &quot;Enabled&quot;: true,
+      &quot;MinAgeHours&quot;: 24,
+      &quot;Folders&quot;: [ ... ]
+    },
+    &quot;dns&quot;: {
+      &quot;Enabled&quot;: true
+    }
+  },
+  &quot;ProjectCleaner&quot;: { ... }
+}</code></pre></div>
+<p><code>&quot;Enabled&quot;</code> ist der Haken im Menü und muss der <strong>erste</strong> Eintrag eines Moduls sein (der Config-Editor schreibt ihn immer zuerst).</p>
+<h2 id="general-options">Allgemeine Optionen (<code>General</code>)</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Language</code></td><td><code>&quot;auto&quot;</code></td><td>Sprache von Menüs, Meldungen und Config-Editor: <code>&quot;auto&quot;</code> (Windows-Anzeigesprache, sonst Englisch), <code>&quot;en&quot;</code> oder <code>&quot;de&quot;</code>, siehe <a href="#sprache">Sprache</a></td></tr>
+<tr><td><code>LogRetentionDays</code></td><td><code>30</code></td><td>Logs in <code>logs\</code> werden nach so vielen Tagen gelöscht. <code>0</code> = ohne Altersgrenze</td></tr>
+<tr><td><code>MaxLogFiles</code></td><td><code>50</code></td><td>Ringspeicher: höchstens so viele Logs behalten, je Werkzeug getrennt (CrapCleaner, ProjectCleaner). Bei Überschreiten wird das älteste gelöscht. <code>0</code> = unbegrenzt</td></tr>
+<tr><td><code>MaxBackups</code></td><td><code>20</code></td><td>Ringspeicher für die Sicherungen des <a href="config-editor.html">Config-Editors</a> in <code>backup\</code>. Bei Überschreiten wird die älteste gelöscht. <code>0</code> = unbegrenzt</td></tr>
+<tr><td><code>SaveSelection</code></td><td><code>true</code></td><td>Menüauswahl automatisch in die <code>&quot;Enabled&quot;</code>-Werte schreiben</td></tr>
+</tbody></table></div>
+<p>Beide Grenzen für Logs gelten gleichzeitig: Gelöscht wird, was zu alt ist <strong>oder</strong> über die Anzahl hinausgeht. Aufgeräumt wird beim Start und nach jedem Lauf, sodass nach einem Lauf genau <code>MaxLogFiles</code> Logs übrig bleiben.</p>
+<h2 id="sprache">Sprache</h2>
+<p>CrapCleaner, ProjectCleaner und der Config-Editor gibt es auf Deutsch und Englisch. <code>General.Language</code> legt die Sprache fest:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Wert</th><th>Wirkung</th></tr></thead><tbody>
+<tr><td><code>&quot;auto&quot;</code></td><td>Windows-Anzeigesprache, wenn sie unterstützt wird, sonst Englisch</td></tr>
+<tr><td><code>&quot;en&quot;</code></td><td>immer Englisch</td></tr>
+<tr><td><code>&quot;de&quot;</code></td><td>immer Deutsch</td></tr>
+</tbody></table></div>
+<ul><li>Die Sprache gilt ab dem nächsten Laden der Konfiguration: nach <code>r</code> im Menü, nach dem Config-Editor oder beim nächsten Start. Der Config-Editor stellt sich beim Speichern sofort um.</li><li>Meldungen vor dem Lesen der Konfiguration (z. B. „config.json ist fehlerhaft“) erscheinen in der Windows-Anzeigesprache.</li><li>Das Wiki gibt es ebenfalls in beiden Sprachen (Link oben links). Der Config-Editor öffnet es in der eingestellten Sprache.</li><li>Die Texte stehen in <code>lang\en.psd1</code> und <code>lang\de.psd1</code>, die Texte der Module direkt in den Moduldateien, siehe <a href="extending.html#texte-in-beiden-sprachen">Erweitern</a>.</li><li>Anzeigenamen in der eigenen <code>config.json</code> (z. B. <code>Label</code> der Temp-Ordner) werden nicht übersetzt.</li></ul>
+<h2 id="die-auswahl-enabled">Die Auswahl (<code>Enabled</code>)</h2>
+<p><code>&quot;Enabled&quot;</code> ist der Haken eines Moduls im Menü. Änderungen im Menü schreibt CrapCleaner direkt in die Datei zurück. Dabei wird <strong>nur</strong> dieser eine Wert im Text ersetzt – eigene Einträge und Formatierung bleiben erhalten.</p>
+<p>Damit das funktioniert, muss <code>&quot;Enabled&quot;</code> vor allen verschachtelten Einträgen (Listen, <code>Browsers</code>) stehen, am besten als erster Eintrag.</p>
+<ul><li><strong>Werkseinstellung:</strong> <code>s</code> im Menü setzt alle Haken auf den eingebauten Standard des jeweiligen Moduls zurück.</li><li><strong>Aufruf ohne Menü:</strong> <code>-Modules config</code> verwendet genau diese gespeicherte Auswahl.</li></ul>
+<div class="note">Die config.json nicht in Notepad offen lassen, während im Menü Haken geändert werden. Speichert man danach in Notepad, sind die Menü-Änderungen wieder weg. Nach dem Bearbeiten in Notepad im Menü <code>r</code> drücken. Der Config-Editor hat dieses Problem nicht: Das Menü wartet, bis er beendet ist, und er erkennt fremde Änderungen vor dem Speichern.</div>
+<h2 id="optionen-der-module">Optionen der Module</h2>
+<p>Jedes Modul ist in einem eigenen Artikel beschrieben:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Modul</th><th>Wichtigste Optionen</th></tr></thead><tbody>
+<tr><td><a href="module-updates.html">Programm-Updates</a></td><td><code>Silent</code>, <code>IncludeUnknown</code>, <code>ExtraArguments</code></td></tr>
+<tr><td><a href="module-repair.html">Systemdateien reparieren</a></td><td><code>RunDism</code>, <code>RunSfc</code>, <code>DismSource</code>, <code>DismLimitAccess</code></td></tr>
+<tr><td><a href="module-temp.html">Temporäre Dateien</a></td><td><code>MinAgeHours</code>, <code>Folders</code></td></tr>
+<tr><td><a href="module-browser.html">Browser-Cache</a></td><td><code>Browsers</code>, <code>SkipIfRunning</code></td></tr>
+<tr><td><a href="module-recyclebin.html">Papierkorb</a></td><td><code>Drives</code></td></tr>
+<tr><td><a href="module-wucache.html">Windows-Update-Cache</a></td><td><code>CleanDownloadCache</code>, <code>CleanDeliveryOptimization</code></td></tr>
+<tr><td><a href="module-errors.html">Fehlerberichte &amp; Dumps</a></td><td><code>MinAgeHours</code>, einzelne Quellen</td></tr>
+<tr><td><a href="module-prefetch.html">Prefetch</a></td><td><code>MinAgeHours</code></td></tr>
+<tr><td><a href="module-diskcleanup.html">Datenträgerbereinigung</a></td><td><code>Profile</code>, <code>AutoConfigure</code>, <code>Exclude</code></td></tr>
+<tr><td><a href="module-winsxs.html">WinSxS-Bereinigung</a></td><td><code>ResetBase</code></td></tr>
+<tr><td><a href="module-dns.html">DNS-Cache</a></td><td>–</td></tr>
+</tbody></table></div>
+<h2 id="projectcleaner">ProjectCleaner</h2>
+<p>Der Block <code>&quot;ProjectCleaner&quot;</code> steht neben <code>&quot;General&quot;</code> und <code>&quot;Modules&quot;</code> und gehört zum eigenen Werkzeug <code>Start-ProjectCleaner.bat</code>. Er hat kein <code>&quot;Enabled&quot;</code>. Optionen: <code>Repositories</code>, <code>Folders</code>, <code>Files</code>, <code>OnlyNextToProjectFile</code>, <code>ProjectFilePatterns</code>, <code>ExcludeFolders</code>, <code>SkipGitTracked</code>, <code>RemoveFolders</code>, <code>WarnIfRunning</code>, <code>ShutdownBuildServers</code>. Beschreibung siehe <a href="projectcleaner.html#configuration">ProjectCleaner</a>.</p>
+<p>Ältere Dateien mit dem Block <code>&quot;ProjektCleaner&quot;</code> (frühere deutsche Schreibweise) werden beim nächsten Start automatisch auf <code>&quot;ProjectCleaner&quot;</code> umgestellt.</p>
+<h2 id="fehler-in-der-config-json">Fehler in der config.json</h2>
+<p>Ist die Datei fehlerhaft, startet CrapCleaner nicht und meldet „config.json ist fehlerhaft“. Ein einfacher Backslash wird mit Zeilennummer gemeldet, z. B. <code>Zeile 84: &quot;C:\Source\Repos&quot; - in Pfaden jeden Backslash doppelt schreiben</code>. Bei anderen Fehlern nennt die Meldung nur eine Zeichenposition, die wegen der entfernten Kommentare nicht zur Zeile im Editor passt. Häufige Ursachen:</p>
+<ul><li>einfacher statt doppelter Backslash in einem Pfad (<code>&quot;C:\Temp&quot;</code> statt <code>&quot;C:\\Temp&quot;</code>)</li><li>fehlendes Komma zwischen zwei Einträgen</li><li>fehlende Anführungszeichen um einen Namen oder Text</li><li>eine Klammer <code>{ }</code> oder <code>[ ]</code> nicht geschlossen</li></ul>
+<p>Im laufenden Menü bleibt nach <code>r</code> bei einem Fehler die alte Konfiguration aktiv.</p>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="config-editor.html">Config-Editor</a> – config.json im Browser bearbeiten, Sicherungen</li><li><a href="usage.html">Bedienung</a> – Menü und Parameter</li><li><a href="module-temp.html">Temporäre Dateien</a> – eigene Ordner hinzufügen</li><li><a href="extending.html">Erweitern</a> – neue Module mit eigenen Optionen</li><li><a href="projectcleaner.html">ProjectCleaner</a> – Build-Ordner in Repositories löschen</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/configuration.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recycle bin – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-recyclebin.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html" class="active">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Recycle bin</h1>
+<p>Empties the recycle bin of the current user on all or selected local drives.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>recyclebin</code></td></tr>
+<tr><td>File</td><td><code>modules\40-RecycleBin.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>off</td></tr>
+<tr><td>Admin rights</td><td>no</td></tr>
+<tr><td>Duration</td><td>seconds</td></tr>
+<tr><td>Undo</td><td><strong>no</strong> – files are deleted permanently</td></tr>
+<tr><td>Analysis</td><td>size and number of files per drive</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<p>It measures the content of the recycle bin per drive and then empties it with the Windows function <code>Clear-RecycleBin</code>. An empty recycle bin is shown as &quot;empty&quot; and not touched.</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>When you are sure that nothing in the recycle bin is needed any more.</li><li>It is <strong>off</strong> by default because the recycle bin is the last resort for accidentally deleted files.</li><li>Think twice for automatic runs with <code>-Yes</code>.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;recyclebin&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;Drives&quot;: []          // e.g. [&quot;C&quot;, &quot;D&quot;] - empty = all local drives
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Drives</code></td><td><code>[]</code></td><td>only these drive letters. Empty = all local hard disks</td></tr>
+</tbody></table></div>
+<p>USB sticks and network drives are never cleaned.</p>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td><strong>Admin sign-in with another account</strong></td><td>if you confirm the UAC prompt with a *different* administrator account, CrapCleaner runs as that account – then its recycle bin is emptied, not yours. Start with <code>-NoElevate</code> or work under your own admin account.</td></tr>
+<tr><td>Recycle bin of other users</td><td>never emptied, only the one of the running account</td></tr>
+<tr><td>Error while emptying</td><td>shown as &quot;Error: …&quot; in the result line</td></tr>
+</tbody></table></div>
+<div class="note">Disk Cleanup has its own recycle bin category. It is excluded there on purpose (<code>Exclude</code>), so that only this module decides about the recycle bin.</div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-diskcleanup.html">Disk Cleanup</a> – excludes the recycle bin via <code>Exclude</code></li><li><a href="usage.html#running-automatically-task-scheduler">Usage</a> – caution with automatic runs</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-recyclebin.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

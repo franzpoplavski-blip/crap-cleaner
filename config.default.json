@@ -1,0 +1,90 @@
+{
+  "General": {
+    "Language": "auto",
+    "LogRetentionDays": 20,
+    "MaxLogFiles": 50,
+    "MaxBackups": 5,
+    "SaveSelection": true
+  },
+  "Modules": {
+    "updates": {
+      "Enabled": true,
+      "Silent": false,
+      "IncludeUnknown": false,
+      "ExtraArguments": ""
+    },
+    "repair": {
+      "Enabled": false,
+      "RunDism": true,
+      "RunSfc": true,
+      "DismSource": "",
+      "DismLimitAccess": false
+    },
+    "temp": {
+      "Enabled": true,
+      "MinAgeHours": 24,
+      "Folders": [
+        { "Label": "Windows\\Temp", "Path": "%windir%\\Temp" },
+        { "Label": "Benutzer-Temp", "Path": "{USER}\\AppData\\Local\\Temp" },
+        { "Label": "Internet-Cache (INet)", "Path": "{USER}\\AppData\\Local\\Microsoft\\Windows\\INetCache", "MinAgeHours": 0 }
+      ]
+    },
+    "browser": {
+      "Enabled": true,
+      "Browsers": {
+        "Chrome": true,
+        "Edge": true,
+        "Brave": true,
+        "Firefox": true
+      },
+      "SkipIfRunning": true
+    },
+    "recyclebin": {
+      "Enabled": true,
+      "Drives": []
+    },
+    "wucache": {
+      "Enabled": false,
+      "CleanDownloadCache": true,
+      "CleanDeliveryOptimization": true
+    },
+    "errors": {
+      "Enabled": true,
+      "MinAgeHours": 0,
+      "SystemReports": true,
+      "Minidumps": true,
+      "MemoryDump": true,
+      "LiveKernelReports": true,
+      "UserReports": true
+    },
+    "prefetch": {
+      "Enabled": false,
+      "MinAgeHours": 0
+    },
+    "diskcleanup": {
+      "Enabled": true,
+      "Profile": 42,
+      "AutoConfigure": true,
+      "Exclude": [ "DownloadsFolder", "Windows ESD installation files", "Recycle Bin" ]
+    },
+    "winsxs": {
+      "Enabled": true,
+      "ResetBase": false
+    },
+    "dns": {
+      "Enabled": true
+    }
+  },
+  "ProjectCleaner": {
+    "Repositories": [],
+    "Folders": [ "bin", "obj", ".vs", ".idea" ],
+    "Files": [],
+    "OnlyNextToProjectFile": [ "bin", "obj" ],
+    "ProjectFilePatterns": [ "*.csproj", "*.vbproj", "*.fsproj", "*.vcxproj", "*.sqlproj" ],
+    "ExcludeFolders": [ ".git", "node_modules" ],
+    "SkipGitTracked": true,
+    "RemoveFolders": true,
+    "WarnIfRunning": [ "devenv", "rider64", "MSBuild" ],
+    "ShutdownBuildServers": false
+  }
+}

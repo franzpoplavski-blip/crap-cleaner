@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Extending – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/extending.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html" class="active">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Extending</h1>
+<p>How to add your own folders or completely new modules to CrapCleaner.</p>
+<h2 id="check-first-is-a-folder-entry-enough">Check first: is a folder entry enough?</h2>
+<p>If only the content of a folder should be deleted (cache, logs, temp of a program), a new entry in <code>temp.Folders</code> is enough, see <a href="module-temp.html#adding-your-own-folders">Temporary files</a>. No code needs to be written for that.</p>
+<p>A module of your own is worth it if:</p>
+<ul><li>a program or service must be started (like DISM or winget),</li><li>something must be checked first (e.g. whether a program is running),</li><li>the module should get its own check box in the menu.</li></ul>
+<h2 id="creating-a-new-module">Creating a new module</h2>
+<ol><li>Create the file <code>modules\NN-Name.ps1</code>. The number <code>NN</code> sets the order in the menu.</li><li>The file returns exactly one object:</li></ol>
+<div class="codeblock"><pre><code>[pscustomobject]@{
+    Id            = 'mymodule'
+    Name          = T @{ en = 'My module'; de = 'Mein Modul' }
+    Description   = T @{ en = 'What it does'; de = 'Was es tut' }
+    RequiresAdmin = $false
+    Default       = $false
+    Warning       = $null
+    Options       = @(
+        @{ Name = 'MinAgeHours'; Type = 'int'; Default = 0; Min = 0
+           Label = (T @{ en = 'Only files older than X hours (0 = all)'; de = 'Nur Dateien älter als X Stunden (0 = alle)' }) }
+    )
+    Action        = {
+        param([string]$Mode, $Opt)   # 'Analyze' or 'Clean', $Opt = Modules.mymodule
+        $age = [int](Get-Option $Opt 'MinAgeHours' 0)
+        Invoke-FolderCleanup -Path 'C:\Tools\MyProgram\Logs' -Label (T @{ en = 'My logs'; de = 'Meine Logs' }) -Pattern '*.log' -OlderThanHours $age -Mode $Mode
+    }
+}</code></pre></div>
+<ol><li><code>Options</code> describes every option for the <a href="config-editor.html">config editor</a>, see below. <code>Default</code> must match the default value of <code>Get-Option</code> in the action.</li><li>config.json does not need to be changed: the config editor shows the new module immediately and creates the block <code>&quot;mymodule&quot;</code> itself when saving (<code>&quot;Enabled&quot;</code> first). By hand works too: <code>&quot;mymodule&quot;: { &quot;Enabled&quot;: false, &quot;MinAgeHours&quot;: 24 }</code>. If the module should start with its own values on new devices, add the block to <code>config.default.json</code> as well.</li><li>Save the file as <strong>UTF-8 with BOM</strong>, otherwise Windows PowerShell 5.1 shows non-ASCII characters (e.g. German umlauts) incorrectly.</li><li>Test with <code>.\CrapCleaner.ps1 -Modules mymodule -Analyze -NoElevate</code>, ideally once with <code>&quot;Language&quot;: &quot;en&quot;</code> and once with <code>&quot;de&quot;</code>.</li></ol>
+<h2 id="texts-in-both-languages">Texts in both languages</h2>
+<p>All texts the user sees (name, description, warning, <code>Label</code>, <code>Danger</code>, notes in the result lines) are written with <code>T</code>:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Notation</th><th>Used for</th></tr></thead><tbody>
+<tr><td><code>T @{ en = 'Text'; de = 'Text' }</code></td><td>texts of a module or an option, directly in the module file. If the language is missing, <code>en</code> applies</td></tr>
+<tr><td><code>T @{ en = '{0} entries'; de = '{0} Einträge' } $count</code></td><td>with placeholders <code>{0}</code>, <code>{1}</code> …</td></tr>
+<tr><td><code>T 'menu.prompt'</code></td><td>texts of the tools themselves, from <code>lang\en.psd1</code> and <code>lang\de.psd1</code></td></tr>
+</tbody></table></div>
+<ul><li>Inside a hashtable (e.g. in <code>Options</code>) put the call in parentheses: <code>Label = (T @{ ... })</code>.</li><li>File names, paths, commands and option names stay untranslated.</li><li><code>lang\en.psd1</code> is the complete reference. A new key belongs in both files; if it is missing in <code>de.psd1</code>, the English text appears.</li><li>Another language: create <code>lang\&lt;code&gt;.psd1</code> and add the code to <code>$CCLanguages</code> (<code>lib\Common.ps1</code>) and to the <code>Choices</code> of <code>Language</code> (<code>lib\ConfigSchema.ps1</code>). Missing module texts fall back to English.</li></ul>
+<h2 id="options-for-the-config-editor-options">Options for the config editor (<code>Options</code>)</h2>
+<p>Every option is a hashtable. Without options: <code>Options = @()</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Name</code></td><td>yes</td><td>name in config.json</td></tr>
+<tr><td><code>Type</code></td><td>yes</td><td><code>bool</code>, <code>int</code>, <code>string</code>, <code>choice</code> (selection list), <code>list</code> (list of texts), <code>map</code> (fixed keys with yes/no), <code>folders</code> (folder list like temp)</td></tr>
+<tr><td><code>Default</code></td><td>yes</td><td>default value, same as with <code>Get-Option</code></td></tr>
+<tr><td><code>Label</code></td><td>yes</td><td>short explanation shown by the editor</td></tr>
+<tr><td><code>Min</code>, <code>Max</code></td><td>no</td><td>limits for <code>int</code>, checked when saving</td></tr>
+<tr><td><code>Choices</code></td><td>for <code>choice</code></td><td>allowed values: <code>@( @{ Value = 'a'; Label = 'First' }, ... )</code></td></tr>
+<tr><td><code>Keys</code></td><td>for <code>map</code></td><td>the fixed keys, e.g. <code>@('Chrome', 'Edge')</code></td></tr>
+<tr><td><code>ItemPattern</code>, <code>ItemHint</code></td><td>no</td><td>regex for every list entry and its explanation</td></tr>
+<tr><td><code>Help</code></td><td>no</td><td>wiki page with anchor, e.g. <code>'module-temp.html#adding-your-own-folders'</code>. Default: <code>module-&lt;Id&gt;.html#configuration</code></td></tr>
+<tr><td><code>Danger</code></td><td>no</td><td>warning shown when <code>bool</code> = on</td></tr>
+<tr><td><code>Templates</code></td><td>no</td><td>templates for <code>folders</code> (&quot;Add from template&quot;)</td></tr>
+</tbody></table></div>
+<p>The schema for <code>General</code> and <code>ProjectCleaner</code> is in <code>lib\ConfigSchema.ps1</code>.</p>
+<h2 id="rules-for-modules">Rules for modules</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Rule</th><th>Why</th></tr></thead><tbody>
+<tr><td>Change nothing in mode <code>Analyze</code></td><td>the analysis must be safe</td></tr>
+<tr><td>Return only <code>New-CleanupResult</code> objects, messages with <code>Write-Host</code></td><td>otherwise text ends up in the summary</td></tr>
+<tr><td>Start programs with <code>Invoke-External</code></td><td>output appears in the window instead of in the results</td></tr>
+<tr><td>Delete only with <code>Invoke-FolderCleanup</code></td><td>follows no links, deletes only content, skips locked files</td></tr>
+<tr><td>Read options with <code>Get-Option $Opt 'Name' default</code></td><td>missing options fall back to the default</td></tr>
+<tr><td><code>RequiresAdmin = $true</code> if nothing works without admin</td><td>the module is then skipped cleanly without admin rights</td></tr>
+<tr><td>Visible texts with <code>T @{ en = ...; de = ... }</code></td><td>the module appears in both languages</td></tr>
+</tbody></table></div>
+<div class="note">Never use <code>Remove-Item -Recurse</code>. In Windows PowerShell 5.1 it also deletes the content of the target for links (junctions).</div>
+<h2 id="helper-functions-lib-common-ps1">Helper functions (lib\Common.ps1)</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Function</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>Invoke-FolderCleanup</code></td><td>analyze/delete folder content, with <code>-Pattern</code>, <code>-OlderThanHours</code>, <code>-NoRecurse</code></td></tr>
+<tr><td><code>New-CleanupResult</code></td><td>result line (label, bytes, files, failures, note)</td></tr>
+<tr><td><code>Merge-CleanupResults</code></td><td>merge several results into one line</td></tr>
+<tr><td><code>Invoke-External</code></td><td>start a program in the same window, returns the exit code</td></tr>
+<tr><td><code>Invoke-WithSpaceDelta</code></td><td>run a command and measure the space gained on <code>C:</code></td></tr>
+<tr><td><code>Get-UserProfilePaths</code></td><td>all user profiles (without admin: only your own)</td></tr>
+<tr><td><code>Expand-CleanPath</code></td><td>resolve paths with <code>%VAR%</code>, <code>{USER}</code>, <code>*</code></td></tr>
+<tr><td><code>Test-ProtectedPath</code></td><td>checks whether a path belongs to the protected system folders</td></tr>
+<tr><td><code>Get-Option</code></td><td>read an option with a default value</td></tr>
+<tr><td><code>T</code></td><td>text in the configured language</td></tr>
+</tbody></table></div>
+<h2 id="adding-documentation">Adding documentation</h2>
+<p>For a new module create one article each <code>docs\en\module-&lt;id&gt;.md</code> and <code>docs\de\module-&lt;id&gt;.md</code> and add it to both <code>index.md</code>. The heading <code>## Configuration</code> (German: <code>## Konfiguration {#configuration}</code>) needs the fixed anchor because the config editor links to it. Then run <code>docs\build.ps1</code> – the new module appears automatically in the navigation and in the command generator; missing articles and anchors are reported as warnings by the build.</p>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-temp.html">Temporary files</a> – clean folders without a module of your own</li><li><a href="configuration.html">Configuration</a> – structure of config.json, language</li><li><a href="config-editor.html">Config editor</a> – shows the <code>Options</code> of a module</li></ul>
+
+</article>
+<footer>Generated from <code>en/extending.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

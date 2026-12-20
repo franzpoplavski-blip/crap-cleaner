@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bedienung – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/usage.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html" class="active">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Bedienung</h1>
+<p>Wie man CrapCleaner startet, das Menü benutzt, Parameter übergibt und Läufe automatisiert.</p>
+<h2 id="starten">Starten</h2>
+<ul><li><strong>Doppelklick</strong> auf <code>Start-CrapCleaner.bat</code> im Hauptordner öffnet das Menü.</li><li><strong>PowerShell:</strong> <code>.\CrapCleaner.ps1</code> im Hauptordner.</li></ul>
+<p>Fehlen Adminrechte, fragt das Script automatisch per UAC danach und öffnet sich in einem neuen Fenster. Lehnst du ab, läuft es eingeschränkt weiter: Module, die Adminrechte brauchen, werden im Menü grau mit <strong>A</strong> markiert und beim Lauf übersprungen.</p>
+<h2 id="analysieren-oder-bereinigen">Analysieren oder Bereinigen</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Modus</th><th>Was passiert</th><th>Wann</th></tr></thead><tbody>
+<tr><td>Analysieren (<code>a</code> / <code>-Analyze</code>)</td><td>zeigt pro Modul, wie viel Platz frei würde – <strong>löscht nichts</strong></td><td>immer zuerst, vor allem nach Änderungen an der Konfiguration</td></tr>
+<tr><td>Bereinigen (<code>b</code> / ohne <code>-Analyze</code>)</td><td>führt die Module aus, mit Sicherheitsabfrage</td><td>wenn die Analyse plausibel aussieht</td></tr>
+</tbody></table></div>
+<p>Am Ende steht eine Zusammenfassung mit freigegebenem Platz, Dateianzahl und Dauer pro Modul.</p>
+<div class="note">Einige Module (Datenträgerbereinigung, WinSxS, Übermittlungsoptimierung) können den Platz erst nach dem Lauf messen. Gemessen wird dort die Differenz des freien Speichers auf <code>C:</code> – laufen parallel andere Programme, kann der Wert abweichen.</div>
+<h2 id="menue">Menü</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Eingabe</th><th>Funktion</th></tr></thead><tbody>
+<tr><td><code>1 3 5</code> oder <code>2-4</code></td><td>Module an- oder abhaken</td></tr>
+<tr><td><code>*</code> / <code>0</code></td><td>alle / keine auswählen</td></tr>
+<tr><td><code>s</code></td><td>Werkseinstellung wiederherstellen</td></tr>
+<tr><td><code>a</code></td><td>Analysieren</td></tr>
+<tr><td><code>b</code></td><td>Bereinigen</td></tr>
+<tr><td><code>i 3</code></td><td>Info und aktuelle Optionen zu Modul 3</td></tr>
+<tr><td><code>c</code></td><td>Konfiguration im Browser bearbeiten (<a href="config-editor.html">Config-Editor</a>), danach automatisch neu laden</td></tr>
+<tr><td><code>n</code></td><td>config.json in Notepad öffnen</td></tr>
+<tr><td><code>r</code></td><td>config.json neu laden</td></tr>
+<tr><td><code>q</code></td><td>Beenden</td></tr>
+</tbody></table></div>
+<p>Die Auswahl wird sofort in der <code>config.json</code> gespeichert und beim nächsten Start wieder geladen. Ein <strong>!</strong> vor einem Modul bedeutet: Hinweis lesen (<code>i &lt;Nr&gt;</code>).</p>
+<h2 id="parameter">Parameter</h2>
+<div class="codeblock"><pre><code>.\CrapCleaner.ps1 -List                             # Module mit Status anzeigen
+.\CrapCleaner.ps1 -Modules temp,browser -Analyze    # nur analysieren
+.\CrapCleaner.ps1 -Modules config -Yes              # gespeicherte Auswahl ohne Rückfrage
+.\CrapCleaner.ps1 -Modules all -Analyze             # alle Module analysieren
+.\CrapCleaner.ps1 -NoElevate                        # ohne Adminrechte</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Parameter</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>-Modules</code></td><td>Modul-IDs, kommagetrennt. <code>config</code> = Auswahl aus config.json, <code>all</code> = alle</td></tr>
+<tr><td><code>-Analyze</code></td><td>nur analysieren</td></tr>
+<tr><td><code>-Yes</code></td><td>keine Sicherheitsabfrage</td></tr>
+<tr><td><code>-List</code></td><td>Module auflisten (Aktiv / Werkseinstellung / Admin)</td></tr>
+<tr><td><code>-NoElevate</code></td><td>keine UAC-Abfrage, Admin-Module werden übersprungen</td></tr>
+</tbody></table></div>
+<p>Alle Parameter funktionieren auch mit der .bat: <code>Start-CrapCleaner.bat -Modules config -Analyze</code>.</p>
+<h2 id="automatisch-ausfuehren-aufgabenplanung">Automatisch ausführen (Aufgabenplanung)</h2>
+<p>Beispiel: jeden Sonntag um 10 Uhr mit der gespeicherten Auswahl, mit höchsten Rechten (dann gibt es keine UAC-Abfrage):</p>
+<div class="codeblock"><pre><code>schtasks /Create /TN &quot;CrapCleaner&quot; /SC WEEKLY /D SUN /ST 10:00 /RL HIGHEST /TR &quot;powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Tools\CrapCleaner\CrapCleaner.ps1 -Modules config -Yes&quot;</code></pre></div>
+<div class="note">Den Pfad an den eigenen Speicherort anpassen. Bei automatischen Läufen keine Module mit langer Laufzeit oder Rückfragen wählen (<a href="module-repair.html">Systemreparatur</a>, <a href="module-updates.html">Programm-Updates</a>). Ein laufender Browser wird beim <a href="module-browser.html">Browser-Cache</a> übersprungen.</div>
+<h2 id="sprache">Sprache</h2>
+<p>Menüs und Meldungen gibt es auf Deutsch und Englisch. Standard ist die Windows-Anzeigesprache (<code>&quot;Language&quot;: &quot;auto&quot;</code>), fest einstellen lässt sie sich mit <code>General.Language</code> (<code>&quot;de&quot;</code> oder <code>&quot;en&quot;</code>), siehe <a href="configuration.html#sprache">Konfiguration</a>. Die Menütasten (<code>a</code>, <code>b</code>, <code>c</code> …) sind in beiden Sprachen gleich, Rückfragen akzeptieren <code>j</code>/<code>y</code> und <code>n</code>.</p>
+<h2 id="protokolle">Protokolle</h2>
+<p>Jeder Lauf schreibt ein Log nach <code>logs\CrapCleaner_&lt;Datum&gt;_&lt;Modus&gt;.log</code>. Alte Logs werden nach <code>General.LogRetentionDays</code> Tagen gelöscht, außerdem bleiben höchstens <code>General.MaxLogFiles</code> Logs erhalten, das älteste fällt zuerst weg (siehe <a href="configuration.html#general-options">Konfiguration</a>).</p>
+<p>Die Bildschirmausgabe externer Programme (DISM, sfc, winget, cleanmgr) steht <strong>nicht</strong> im Log, nur deren Aufruf und Ergebnis. Ausführliche Protokolle schreiben diese Programme selbst, z. B. <code>C:\Windows\Logs\DISM\dism.log</code> und <code>C:\Windows\Logs\CBS\CBS.log</code>.</p>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Problem</th><th>Ursache / Lösung</th></tr></thead><tbody>
+<tr><td>Fenster schließt sich sofort</td><td>Das Menü läuft im neuen Admin-Fenster weiter – das ursprüngliche Fenster schließt sich absichtlich.</td></tr>
+<tr><td>„Ausführung von Skripts ist deaktiviert“</td><td>Über <code>Start-CrapCleaner.bat</code> starten, die setzt <code>-ExecutionPolicy Bypass</code>.</td></tr>
+<tr><td>Module werden „übersprungen – Adminrechte erforderlich“</td><td>UAC abgelehnt oder <code>-NoElevate</code> gesetzt.</td></tr>
+<tr><td>„in Benutzung/übersprungen“</td><td>Dateien werden gerade von einem Programm benutzt. Normal, kein Fehler.</td></tr>
+<tr><td>„config.json ist fehlerhaft“</td><td>Syntaxfehler in der Datei, siehe <a href="configuration.html#fehler-in-der-config-json">Konfiguration</a>.</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="configuration.html">Konfiguration</a> – Auswahl und Optionen dauerhaft festlegen</li><li><a href="index.html">Übersicht</a> – welches Modul für welchen Zweck</li><li><a href="projectcleaner.html">ProjectCleaner</a> – eigenes Werkzeug für <code>bin</code>/<code>obj</code>/<code>.vs</code>/<code>.idea</code> in Repositories</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/usage.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

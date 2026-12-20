@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Error reports &amp; dumps – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-errors.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html" class="active">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Error reports &amp; dumps</h1>
+<p>Deletes Windows Error Reporting (WER) files and memory dumps after crashes – often a surprisingly large amount of space.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>errors</code></td></tr>
+<tr><td>File</td><td><code>modules\60-ErrorReports.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>on</td></tr>
+<tr><td>Admin rights</td><td>partly – system reports and dumps only with admin</td></tr>
+<tr><td>Duration</td><td>seconds</td></tr>
+<tr><td>Undo</td><td>no</td></tr>
+<tr><td>Analysis</td><td>size per source</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Source</th><th>Path</th><th>Option</th><th>Admin</th></tr></thead><tbody>
+<tr><td>System error reports</td><td><code>C:\ProgramData\Microsoft\Windows\WER\ReportArchive</code>, <code>ReportQueue</code>, <code>Temp</code></td><td><code>SystemReports</code></td><td>yes</td></tr>
+<tr><td>Minidumps (blue screens)</td><td><code>C:\Windows\Minidump</code></td><td><code>Minidumps</code></td><td>yes</td></tr>
+<tr><td>Complete memory dump</td><td><code>C:\Windows\MEMORY.DMP</code> (often several GB)</td><td><code>MemoryDump</code></td><td>yes</td></tr>
+<tr><td>Kernel reports</td><td><code>C:\Windows\LiveKernelReports\*.dmp</code></td><td><code>LiveKernelReports</code></td><td>yes</td></tr>
+<tr><td>Crash reports of the users</td><td><code>AppData\Local\CrashDumps</code>, <code>AppData\Local\Microsoft\Windows\WER</code></td><td><code>UserReports</code></td><td>no</td></tr>
+</tbody></table></div>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>Regularly, when the system runs stably – the reports are not needed any more then.</li><li><strong>Not</strong> while you are investigating crashes or blue screens or a technician needs the dumps. Then set <code>Minidumps</code> and <code>MemoryDump</code> to <code>false</code> or raise <code>MinAgeHours</code>.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;errors&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;MinAgeHours&quot;: 0,
+  &quot;SystemReports&quot;: true,
+  &quot;Minidumps&quot;: true,
+  &quot;MemoryDump&quot;: true,
+  &quot;LiveKernelReports&quot;: true,
+  &quot;UserReports&quot;: true
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>MinAgeHours</code></td><td><code>0</code></td><td>only files older than X hours. Example: <code>168</code> keeps the reports of the last week</td></tr>
+<tr><td><code>SystemReports</code> … <code>UserReports</code></td><td><code>true</code></td><td>turn individual sources on or off (see table above)</td></tr>
+</tbody></table></div>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>only the reports of your own user</td></tr>
+<tr><td>Dumps deleted</td><td>the cause of a blue screen can no longer be analyzed (e.g. with WinDbg or BlueScreenView)</td></tr>
+<tr><td>A report is being uploaded</td><td>the file is locked and skipped</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-repair.html">Repair system files</a> – when the reports point to damaged system files</li><li><a href="module-temp.html">Temporary files</a> – more throw-away files</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-errors.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

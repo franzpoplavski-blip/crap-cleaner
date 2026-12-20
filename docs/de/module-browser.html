@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser-Cache – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-browser.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html" class="active">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Browser-Cache</h1>
+<p>Leert die Caches von Chrome, Edge, Brave und Firefox – ohne Cookies, Passwörter, Verläufe oder Lesezeichen.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>browser</code></td></tr>
+<tr><td>Datei</td><td><code>modules\30-BrowserCache.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>an</td></tr>
+<tr><td>Adminrechte</td><td>nein – mit Admin werden alle Benutzerprofile bereinigt</td></tr>
+<tr><td>Dauer</td><td>Sekunden</td></tr>
+<tr><td>Rückgängig</td><td>nein (der Browser lädt die Daten bei Bedarf neu)</td></tr>
+<tr><td>Analyse</td><td>Größe und Dateianzahl pro Browser und Benutzer</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<p>Für jedes Benutzerprofil und jeden installierten Browser werden die Cache-Ordner geleert:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Browser</th><th>Ordner</th></tr></thead><tbody>
+<tr><td>Chrome, Edge, Brave</td><td>pro Browser-Profil: <code>Cache</code>, <code>Code Cache</code>, <code>GPUCache</code>, <code>DawnGraphiteCache</code>, <code>DawnWebGPUCache</code>; dazu <code>ShaderCache</code>, <code>GrShaderCache</code>, <code>GraphiteDawnCache</code></td></tr>
+<tr><td>Firefox</td><td>pro Profil in <code>AppData\Local\Mozilla\Firefox\Profiles</code>: <code>cache2</code>, <code>startupCache</code>, <code>thumbnails</code>, <code>jumpListCache</code></td></tr>
+</tbody></table></div>
+<p>Browser-Profile (Default, Profile 1, …) werden automatisch erkannt. Anmeldungen, Cookies, Verlauf, Erweiterungen und gespeicherte Passwörter liegen in anderen Ordnern und werden <strong>nicht</strong> angefasst.</p>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Wenn der Browser-Cache viel Platz belegt (oft mehrere hundert MB).</li><li>Wenn Webseiten veraltet oder fehlerhaft angezeigt werden.</li><li>Danach laden Webseiten beim ersten Aufruf etwas langsamer.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;browser&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;Browsers&quot;: { &quot;Chrome&quot;: true, &quot;Edge&quot;: true, &quot;Brave&quot;: true, &quot;Firefox&quot;: true },
+  &quot;SkipIfRunning&quot;: true
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Browsers.&lt;Name&gt;</code></td><td><code>true</code></td><td>einzelne Browser ein- oder ausschalten</td></tr>
+<tr><td><code>SkipIfRunning</code></td><td><code>true</code></td><td>Browser überspringen, solange er läuft. <code>false</code> = trotzdem bereinigen, gesperrte Dateien bleiben</td></tr>
+</tbody></table></div>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Browser läuft</td><td>Er wird übersprungen („übersprungen – Browser läuft“). Browser vorher komplett schließen.</td></tr>
+<tr><td><strong>Edge läuft fast immer</strong></td><td>Edge bleibt durch „Start-Boost“ und „Hintergrunderweiterungen“ im Hintergrund aktiv. Abschalten unter <code>edge://settings/system</code>, oder Edge über den Infobereich beenden.</td></tr>
+<tr><td><code>SkipIfRunning: false</code></td><td>Halb geleerte Caches sind möglich. Browser reparieren das selbst, im Zweifel aber lieber schließen.</td></tr>
+<tr><td>Ohne Adminrechte</td><td>nur das eigene Benutzerprofil</td></tr>
+<tr><td>Anderer Browser (Opera, Vivaldi …)</td><td>wird nicht erkannt – Cache-Ordner stattdessen in <a href="module-temp.html#adding-your-own-folders">Temporäre Dateien</a> eintragen</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-temp.html">Temporäre Dateien</a> – Caches weiterer Programme eintragen</li><li><a href="module-dns.html">DNS-Cache</a> – zusätzlich hilfreich, wenn Webseiten nicht richtig laden</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-browser.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

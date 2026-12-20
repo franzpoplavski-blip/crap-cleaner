@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Config-Editor – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/config-editor.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html" class="active">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Config-Editor</h1>
+<p>Bearbeitet die <code>config.json</code> bequem im Browser: alle Module, die Ordnerliste der temporären Dateien und den ProjectCleaner, mit Prüfung und Sicherung vor jedem Speichern.</p>
+<div class="tablewrap"><table>
+<thead><tr><th></th><th></th></tr></thead><tbody>
+<tr><td>Datei</td><td><code>ConfigEditor.ps1</code>, Starter <code>Start-ConfigEditor.bat</code></td></tr>
+<tr><td>Aufruf aus den Menüs</td><td><code>c</code> im Menü von CrapCleaner und ProjectCleaner</td></tr>
+<tr><td>Adminrechte</td><td>nein</td></tr>
+<tr><td>Installation</td><td>keine, läuft mit Windows PowerShell 5.1 und dem Standardbrowser (portabel)</td></tr>
+<tr><td>Sicherungen</td><td><code>backup\config_&lt;Datum&gt;_&lt;Uhrzeit&gt;.json</code>, Anzahl über <code>General.MaxBackups</code> (Standard 20, älteste fällt weg)</td></tr>
+</tbody></table></div>
+<h2 id="starten">Starten</h2>
+<ul><li><strong>Aus dem Menü:</strong> In CrapCleaner oder ProjectCleaner <code>c</code> drücken. Das Menü wartet, bis der Editor beendet ist, und lädt die Konfiguration danach automatisch neu. Danach wie gewohnt analysieren oder bereinigen.</li><li><strong>Allein:</strong> Doppelklick auf <code>Start-ConfigEditor.bat</code>.</li><li><code>n</code> öffnet im Menü weiterhin die <code>config.json</code> in Notepad (für Fehler, die der Editor nicht lesen kann).</li></ul>
+<p>Im Konsolenfenster steht die Adresse der Seite (<code>http://127.0.0.1:&lt;Port&gt;/?t=&lt;Schlüssel&gt;</code>). Öffnet sich der Browser nicht von selbst, diese Adresse von Hand öffnen.</p>
+<h2 id="bedienung">Bedienung</h2>
+<ul><li><strong>Links</strong> stehen die Bereiche: Allgemein, die Module (grüner Punkt = im Menü angehakt) und der ProjectCleaner.</li><li><strong>Rechts</strong> stehen die Optionen des gewählten Bereichs, jeweils mit kurzer Erklärung und dem Standardwert. „Im Wiki“ öffnet den passenden Artikel in einem neuen Tab.</li><li><strong>Listen</strong> (z. B. <code>Exclude</code>, <code>Repositories</code>): ein Eintrag pro Zeile. Backslashes einfach schreiben (<code>C:\Ordner</code>), das Verdoppeln für JSON übernimmt der Editor.</li><li><strong>Temporäre Dateien:</strong> Jeder Ordner ist eine Karte mit Pfad, Anzeigename, Dateimuster, Mindestalter, „aktiv“ und „Unterordner“. „Aus Vorlage hinzufügen“ bietet fertige Einträge an (Shader-Caches, Discord, Teams, Programm-Logs). Leere Felder bedeuten Standardwert.</li><li><strong>Speichern</strong> (oder Strg+S) schreibt die Datei. <strong>Verwerfen / neu laden</strong> holt den Stand von der Festplatte.</li><li><strong>Fertig</strong> beendet den Editor. Auch das Schließen des Tabs oder Enter im Konsolenfenster beendet ihn.</li><li><strong>Sprache:</strong> Seite und Meldungen erscheinen in der Sprache aus <code>General.Language</code>. Wird sie unter „Allgemein“ geändert, stellt sich die Seite nach dem Speichern sofort um. Die Wiki-Links öffnen das Wiki in derselben Sprache.</li></ul>
+<h2 id="speichern">Speichern</h2>
+<ol><li><strong>Prüfung:</strong> Typen und Grenzen (z. B. <code>Profile</code> 0–9999), Pflichtfeld Pfad bei Ordnern, Laufwerksbuchstaben beim Papierkorb. Geschützte Ordner (Laufwerkswurzel, <code>C:\Windows</code>, Benutzerprofile …) werden abgelehnt, weil sie ohnehin nie geleert bzw. durchsucht werden. Fehler stehen oben und am Feld, der Bereich ist links mit <strong>!</strong> markiert. Gespeichert wird erst, wenn alles stimmt.</li><li><strong>Hinweise</strong> (nicht gefundene Ordner) verhindern das Speichern nicht.</li><li><strong>Externe Änderung:</strong> Wurde die Datei seit dem Laden anders geändert (z. B. in Notepad), speichert der Editor nicht, sondern bietet „Neu laden“ an.</li><li><strong>Sicherung:</strong> Die bisherige Datei wird nach <code>backup\</code> kopiert. Sind es mehr als <code>General.MaxBackups</code>, wird die älteste gelöscht (Ringspeicher, <code>0</code> = alle behalten).</li><li>Geschrieben wird reines JSON in fester Reihenfolge, <code>&quot;Enabled&quot;</code> immer als erster Eintrag eines Moduls. Unbekannte Einträge bleiben erhalten.</li></ol>
+<div class="note">Die config.json enthält danach <strong>keine Kommentare</strong> mehr. Enthält die Datei beim Öffnen noch Kommentare, weist der Editor darauf hin; die kommentierte Fassung liegt nach dem ersten Speichern in <code>backup\</code>. Die Erklärungen stehen im Editor und in diesem Wiki.</div>
+<h2 id="sicherheit">Sicherheit</h2>
+<ul><li>Der Webserver lauscht nur auf <code>127.0.0.1</code>, ist also von anderen Rechnern nicht erreichbar.</li><li>Jede Anfrage braucht den zufälligen Schlüssel aus der Adresse. Andere Webseiten im Browser können die Datei deshalb nicht ändern.</li><li>Der Browser wird über <code>explorer.exe</code> geöffnet und läuft damit immer <strong>ohne</strong> Adminrechte, auch wenn der Editor aus dem CrapCleaner-Menü mit Adminrechten gestartet wurde.</li></ul>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>kein Unterschied, der Editor braucht keine</td></tr>
+<tr><td>config.json ist fehlerhaft (z. B. einfacher Backslash aus Notepad)</td><td>Editor zeigt die Fehlermeldung und lässt nichts bearbeiten. Im Menü mit <code>n</code> in Notepad korrigieren, siehe <a href="configuration.html#fehler-in-der-config-json">Konfiguration</a></td></tr>
+<tr><td>Browser öffnet sich nicht</td><td>Adresse aus dem Konsolenfenster von Hand im Browser öffnen</td></tr>
+<tr><td>Tab im Hintergrund vergessen</td><td>nach 10 Minuten ohne Lebenszeichen der Seite beendet sich der Editor</td></tr>
+<tr><td>Strg+C im Konsolenfenster</td><td>beendet auch das Menü. Besser „Fertig“ oder Enter</td></tr>
+<tr><td>Ungespeicherte Änderungen beim Schließen</td><td>der Browser fragt nach. „Fertig“ fragt ebenfalls</td></tr>
+<tr><td>Speichern meldet „außerhalb geändert“</td><td>jemand hat die Datei inzwischen geändert. Neu laden, Änderungen wiederholen</td></tr>
+<tr><td>Alte Fassung zurückholen</td><td>Datei aus <code>backup\</code> über die <code>config.json</code> kopieren</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="configuration.html">Konfiguration</a> – Aufbau der config.json und alle allgemeinen Regeln</li><li><a href="module-temp.html#adding-your-own-folders">Temporäre Dateien</a> – Felder und Platzhalter der Ordnerliste</li><li><a href="projectcleaner.html#configuration">ProjectCleaner</a> – Bedeutung der ProjectCleaner-Optionen</li><li><a href="extending.html">Erweitern</a> – wie ein neues Modul seine Optionen im Editor anzeigt</li><li><a href="usage.html">Bedienung</a> – Menütasten</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/config-editor.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

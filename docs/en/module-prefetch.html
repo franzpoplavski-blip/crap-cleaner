@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prefetch – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-prefetch.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html" class="active">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Prefetch</h1>
+<p>Deletes the Windows Prefetch files. Only useful for problems – normally rather harmful.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>prefetch</code></td></tr>
+<tr><td>File</td><td><code>modules\70-Prefetch.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>off</td></tr>
+<tr><td>Admin rights</td><td><strong>yes</strong></td></tr>
+<tr><td>Duration</td><td>seconds</td></tr>
+<tr><td>Undo</td><td>Windows recreates the files by itself</td></tr>
+<tr><td>Analysis</td><td>size and number of <code>.pf</code> files</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<p>It deletes <code>C:\Windows\Prefetch\*.pf</code>. In these files Windows remembers which files a program needs at startup, to preload them next time.</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li><strong>Normally not.</strong> The folder is small (usually under 100 MB), and after deleting it programs start more slowly for a while until Windows has recreated the files.</li><li>Useful at most when a certain program starts noticeably slowly after an update, or to remove entries of long uninstalled programs (then with <code>MinAgeHours</code>).</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;prefetch&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;MinAgeHours&quot;: 0      // e.g. 720 = only programs not started for 30 days
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>MinAgeHours</code></td><td><code>0</code></td><td>delete only files that are older. <code>720</code> removes only entries of programs not started for 30 days – the gentle variant</td></tr>
+</tbody></table></div>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>the module is skipped</td></tr>
+<tr><td>After deleting</td><td>Windows and program starts are slower for a few days</td></tr>
+<tr><td>Deleting automatically all the time</td><td>Windows can never use the startup acceleration – do not add it to automatic runs</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-temp.html">Temporary files</a> – the more useful module for freeing space</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-prefetch.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

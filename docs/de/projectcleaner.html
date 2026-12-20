@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectCleaner – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/projectcleaner.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html" class="active">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>ProjectCleaner</h1>
+<p>Eigenes Werkzeug neben CrapCleaner: löscht Build-Ausgaben und IDE-Caches (<code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code> …) in Entwicklungs-Repositories, wenn Visual Studio, Rider oder MSBuild sich an alten Ständen verschlucken.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>Start</td><td><code>Start-ProjectCleaner.bat</code> (Doppelklick, oder Ordner auf die Datei ziehen)</td></tr>
+<tr><td>Datei</td><td><code>ProjectCleaner.ps1</code></td></tr>
+<tr><td>Konfiguration</td><td><code>config.json</code>, Block <code>&quot;ProjectCleaner&quot;</code> (nicht unter <code>&quot;Modules&quot;</code>)</td></tr>
+<tr><td>Adminrechte</td><td>nein</td></tr>
+<tr><td>Dauer</td><td>Sekunden bis wenige Minuten, abhängig von der Anzahl der Ordner</td></tr>
+<tr><td>Rückgängig</td><td>nein, aber alles wird beim nächsten Build bzw. Öffnen der IDE neu erzeugt</td></tr>
+<tr><td>Analyse</td><td>immer zuerst: Liste aller Treffer mit Größe, gelöscht wird erst nach Rückfrage</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-werkzeug">Was macht das Werkzeug</h2>
+<p>Die angegebenen Ordner werden mit allen Unterordnern durchsucht. Gelöscht werden:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Was</th><th>Standard</th><th>Bedingung</th></tr></thead><tbody>
+<tr><td>Ordner aus <code>Folders</code></td><td><code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code></td><td>komplett, samt Inhalt</td></tr>
+<tr><td>davon <code>OnlyNextToProjectFile</code></td><td><code>bin</code>, <code>obj</code></td><td>nur, wenn im selben Ordner eine Projektdatei liegt (<code>*.csproj</code>, <code>*.vbproj</code>, <code>*.fsproj</code>, <code>*.vcxproj</code>, <code>*.sqlproj</code>)</td></tr>
+<tr><td>Dateien aus <code>Files</code></td><td>keine</td><td>z. B. <code>*.suo</code>, <code>*.csproj.user</code></td></tr>
+</tbody></table></div>
+<p>Nie angefasst werden:</p>
+<ul><li>Ordner aus <code>ExcludeFolders</code> (Standard <code>.git</code>, <code>node_modules</code>): werden gar nicht durchsucht.</li><li>Ordner und Dateien, die <strong>Dateien unter Git-Versionskontrolle</strong> enthalten (<code>SkipGitTracked</code>). Sie erscheinen grau mit „enthält versionierte Dateien (Git) – übersprungen“.</li><li>Junctions und symbolische Links: werden nicht verfolgt, ihr Ziel bleibt unberührt.</li><li>Laufwerkswurzeln, Systemordner und Benutzerprofile als Startordner (gleicher Schutz wie bei <a href="module-temp.html">Temporäre Dateien</a>).</li></ul>
+<p>Ein gefundener Ordner wird nicht weiter durchsucht: ein <code>obj</code> innerhalb von <code>bin</code> zählt also nicht doppelt.</p>
+<h2 id="bedienung">Bedienung</h2>
+<p><strong>Menü:</strong> Doppelklick auf <code>Start-ProjectCleaner.bat</code> zeigt die Repositories aus der config.json:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eingabe</th><th>Funktion</th></tr></thead><tbody>
+<tr><td>Enter</td><td>alle Repositories aus der Liste</td></tr>
+<tr><td><code>1 3</code> oder <code>2-4</code></td><td>nur diese Repositories</td></tr>
+<tr><td>ein Pfad, z. B. <code>C:\Source\MeinRepo</code></td><td>diesen Ordner (auch ohne Eintrag in der config.json; mehrere mit <code>;</code> trennen)</td></tr>
+<tr><td><code>c</code></td><td>Konfiguration im Browser bearbeiten (<a href="config-editor.html">Config-Editor</a>), danach automatisch neu laden</td></tr>
+<tr><td><code>n</code></td><td>config.json in Notepad öffnen (wird danach automatisch neu geladen)</td></tr>
+<tr><td><code>q</code></td><td>Beenden</td></tr>
+</tbody></table></div>
+<p>Danach erscheint die Trefferliste mit Größe. Erst nach „Diese Einträge jetzt löschen? (j/N)“ wird gelöscht.</p>
+<p><strong>Ordner auf die .bat ziehen:</strong> bereinigt genau diesen Ordner, mit Trefferliste und Rückfrage.</p>
+<p><strong>Parameter:</strong></p>
+<div class="codeblock"><pre><code>.\ProjectCleaner.ps1 -Path &quot;C:\Source\MeinRepo&quot; -Analyze      # nur anzeigen
+.\ProjectCleaner.ps1 -Path &quot;C:\Source\A;C:\Source\B&quot;          # zwei Ordner, mit Rückfrage
+.\ProjectCleaner.ps1 -Yes                                      # alle aus config.json, ohne Rückfrage</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Parameter</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>-Path</code></td><td>Ordner, mehrere mit <code>;</code> getrennt. Ohne <code>-Path</code> (und ohne <code>-Yes</code>) startet das Menü</td></tr>
+<tr><td><code>-Analyze</code></td><td>nur anzeigen, nichts löschen (gilt auch im Menü)</td></tr>
+<tr><td><code>-Yes</code></td><td>ohne Rückfrage löschen. Ohne <code>-Path</code> gelten alle Repositories aus der config.json</td></tr>
+</tbody></table></div>
+<p>Jeder Lauf schreibt ein Log nach <code>logs\ProjectCleaner_&lt;Datum&gt;_&lt;Modus&gt;.log</code>, die Aufbewahrung richtet sich nach <code>General.LogRetentionDays</code> (Tage) und <code>General.MaxLogFiles</code> (Anzahl, eigene Zählung für ProjectCleaner-Logs).</p>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Build-Fehler, die nach „Projektmappe bereinigen“ nicht verschwinden: veraltete Dateien in <code>obj</code> (z. B. <code>project.assets.json</code> nach Paket- oder Framework-Wechsel), doppelte Assembly-Attribute, falsche Referenzen.</li><li>IntelliSense bzw. die Code-Analyse zeigt Fehler, obwohl der Build durchläuft: Cache in <code>.vs</code> bzw. <code>.idea</code> löschen.</li><li>Nach dem Wechsel zwischen Branches mit unterschiedlichen Zielframeworks oder SDK-Versionen.</li><li>Um Platz zu schaffen: <code>bin</code>/<code>obj</code> alter Projekte können mehrere GB belegen.</li></ul>
+<p><strong>Nicht</strong> nutzen:</p>
+<ul><li>bei geöffneter Projektmappe: Dateien sind gesperrt, das Ergebnis ist unvollständig (siehe unten).</li><li>bei IntelliJ-/Java-Projekten, in denen <code>.idea</code> die eigentliche Projektkonfiguration enthält und <strong>nicht</strong> eingecheckt ist. Dann <code>.idea</code> aus <code>Folders</code> entfernen.</li></ul>
+<div class="note">Was in <code>.vs</code> und <code>.idea</code> verloren geht: geöffnete Dateien, Haltepunkte, Fensteranordnung, Startprojekt bzw. Run-Konfigurationen, die nicht als „shared“ gespeichert sind. Der Build selbst ist davon nicht betroffen.</div>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;ProjectCleaner&quot;: {
+  &quot;Repositories&quot;: [ &quot;C:\\Source\\MeinRepo&quot;, &quot;%USERPROFILE%\\source\\repos&quot; ],
+  &quot;Folders&quot;: [ &quot;bin&quot;, &quot;obj&quot;, &quot;.vs&quot;, &quot;.idea&quot; ],
+  &quot;Files&quot;: [],
+  &quot;OnlyNextToProjectFile&quot;: [ &quot;bin&quot;, &quot;obj&quot; ],
+  &quot;ProjectFilePatterns&quot;: [ &quot;*.csproj&quot;, &quot;*.vbproj&quot;, &quot;*.fsproj&quot;, &quot;*.vcxproj&quot;, &quot;*.sqlproj&quot; ],
+  &quot;ExcludeFolders&quot;: [ &quot;.git&quot;, &quot;node_modules&quot; ],
+  &quot;SkipGitTracked&quot;: true,
+  &quot;RemoveFolders&quot;: true,
+  &quot;WarnIfRunning&quot;: [ &quot;devenv&quot;, &quot;rider64&quot;, &quot;MSBuild&quot; ],
+  &quot;ShutdownBuildServers&quot;: false
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Repositories</code></td><td>leer</td><td>Ordner für das Menü und für <code>-Yes</code>. Ein einzelnes Repository oder ein Ordner mit vielen. <code>%VARIABLEN%</code> erlaubt</td></tr>
+<tr><td><code>Folders</code></td><td><code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code></td><td>Ordnernamen, die gelöscht werden. Platzhalter <code>*</code> und <code>?</code> erlaubt, z. B. <code>TestResults</code>, <code>_ReSharper.Caches</code></td></tr>
+<tr><td><code>Files</code></td><td>leer</td><td>Dateinamen, die gelöscht werden, z. B. <code>*.suo</code>, <code>*.csproj.user</code>, <code>*.DotSettings.user</code></td></tr>
+<tr><td><code>OnlyNextToProjectFile</code></td><td><code>bin</code>, <code>obj</code></td><td>diese Ordner nur löschen, wenn daneben eine Projektdatei liegt. Leere Liste = immer löschen</td></tr>
+<tr><td><code>ProjectFilePatterns</code></td><td><code>*.csproj</code>, <code>*.vbproj</code>, <code>*.fsproj</code>, <code>*.vcxproj</code>, <code>*.sqlproj</code></td><td>was als Projektdatei zählt</td></tr>
+<tr><td><code>ExcludeFolders</code></td><td><code>.git</code>, <code>node_modules</code></td><td>Ordner, die nicht durchsucht werden</td></tr>
+<tr><td><code>SkipGitTracked</code></td><td><code>true</code></td><td>Treffer überspringen, die versionierte Dateien enthalten. Braucht <code>git</code> im PATH, sonst ohne diese Prüfung</td></tr>
+<tr><td><code>RemoveFolders</code></td><td><code>true</code></td><td>den geleerten Ordner selbst entfernen. <code>false</code> = leerer Ordner bleibt stehen</td></tr>
+<tr><td><code>WarnIfRunning</code></td><td><code>devenv</code>, <code>rider64</code>, <code>MSBuild</code></td><td>vor dem Löschen warnen, wenn diese Prozesse laufen</td></tr>
+<tr><td><code>ShutdownBuildServers</code></td><td><code>false</code></td><td>vor dem Löschen <code>dotnet build-server shutdown</code> ausführen (beendet MSBuild-Knoten und VBCSCompiler)</td></tr>
+</tbody></table></div>
+<p>Namen in <code>Folders</code>, <code>Files</code> und <code>ExcludeFolders</code> sind <strong>nur Namen</strong>, keine Pfade: <code>bin</code> trifft jeden Ordner namens <code>bin</code>, egal wie tief.</p>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Visual Studio / Rider läuft</td><td>Warnung vor dem Löschen. Gesperrte Dateien bleiben stehen („in Benutzung“), der Ordner wird dann nicht entfernt. IDE schließen und erneut starten.</td></tr>
+<tr><td>„in Benutzung“ trotz geschlossener IDE</td><td>MSBuild-Knoten oder der Compiler-Server laufen noch ein paar Minuten weiter. <code>ShutdownBuildServers: true</code> setzen oder <code>dotnet build-server shutdown</code> ausführen.</td></tr>
+<tr><td><code>bin</code>/<code>obj</code> wird nicht gefunden</td><td>Im Ordner liegt keine Projektdatei mit passender Endung (z. B. <code>*.esproj</code>, <code>*.wapproj</code>, <code>*.shproj</code>). Endung in <code>ProjectFilePatterns</code> ergänzen.</td></tr>
+<tr><td>Eintrag grau „enthält versionierte Dateien (Git)“</td><td>Im Ordner liegen eingecheckte Dateien, z. B. gemeinsame <code>.idea</code>-Einstellungen oder ein eingechecktes <code>bin</code> mit Werkzeugen. Gewollt.</td></tr>
+<tr><td>Ordner liegt außerhalb eines Git-Repositorys</td><td>Keine Git-Prüfung möglich, der Treffer wird normal gelöscht. Vorher die Trefferliste prüfen.</td></tr>
+<tr><td>Ordner bleibt nach dem Löschen stehen</td><td>Er enthält eine Junction bzw. einen Symlink (wird nie verfolgt) oder gesperrte Dateien.</td></tr>
+<tr><td><code>.idea</code> gelöscht, Projekt in IntelliJ kaputt</td><td><code>.idea</code> war die einzige Projektkonfiguration. <code>.idea</code> aus <code>Folders</code> nehmen und Projekt neu importieren.</td></tr>
+<tr><td><code>packages</code> in <code>Folders</code></td><td>Alte NuGet-<code>packages.config</code>-Projekte laden die Pakete beim nächsten Build neu herunter (Internet nötig).</td></tr>
+<tr><td>Startordner ist ein Systemordner oder ein Benutzerprofil</td><td>„Geschützter Ordner, wird nicht durchsucht“. Einen Unterordner angeben, z. B. <code>%USERPROFILE%\source\repos</code>.</td></tr>
+<tr><td>Ohne Adminrechte</td><td>kein Unterschied, das Werkzeug braucht keine. Ordner, auf die der Benutzer keinen Zugriff hat, werden übersprungen.</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="configuration.html">Konfiguration</a>: Regeln der config.json (Backslashes, Kommentare)</li><li><a href="config-editor.html">Config-Editor</a>: die Optionen unten im Browser bearbeiten (<code>c</code> im Menü)</li><li><a href="module-temp.html">Temporäre Dateien</a>: feste Cache-Ordner, z. B. den NuGet-HTTP-Cache, regelmäßig leeren</li><li><a href="usage.html">Bedienung</a>: CrapCleaner selbst</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/projectcleaner.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

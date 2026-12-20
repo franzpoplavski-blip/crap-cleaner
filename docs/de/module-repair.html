@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Systemdateien reparieren – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-repair.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html" class="active">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Systemdateien reparieren</h1>
+<p>Prüft und repariert beschädigte Windows-Systemdateien mit DISM und SFC. Schafft keinen Platz, sondern behebt Fehler.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>repair</code></td></tr>
+<tr><td>Datei</td><td><code>modules\15-SystemRepair.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>aus</td></tr>
+<tr><td>Adminrechte</td><td><strong>ja</strong></td></tr>
+<tr><td>Dauer</td><td>10–60 Minuten</td></tr>
+<tr><td>Rückgängig</td><td>nicht nötig – es werden nur Originaldateien wiederhergestellt</td></tr>
+<tr><td>Analyse</td><td>Schnelltest <code>DISM /CheckHealth</code> (Sekunden)</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<ol><li><code>DISM /Online /Cleanup-Image /RestoreHealth</code> – repariert den Komponentenspeicher. Ersatzdateien kommen von Windows Update oder einer eigenen Quelle.</li><li><code>sfc /scannow</code> – prüft alle geschützten Systemdateien und ersetzt defekte aus dem Komponentenspeicher.</li></ol>
+<p>Die Reihenfolge ist wichtig: SFC kann nur reparieren, wenn der Komponentenspeicher intakt ist. Deshalb läuft DISM zuerst.</p>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Bei unerklärlichen Abstürzen, Bluescreens oder Fehlermeldungen von Windows-Komponenten.</li><li>Wenn Windows-Updates wiederholt fehlschlagen.</li><li>Wenn Einstellungen, Startmenü oder Windows-Apps nicht mehr funktionieren.</li><li><strong>Nicht</strong> als regelmäßige Wartung und nicht in automatischen Läufen – dauert lange und bringt bei einem gesunden System nichts.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;repair&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;RunDism&quot;: true,
+  &quot;RunSfc&quot;: true,
+  &quot;DismSource&quot;: &quot;&quot;,
+  &quot;DismLimitAccess&quot;: false
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>RunDism</code></td><td><code>true</code></td><td>DISM RestoreHealth ausführen</td></tr>
+<tr><td><code>RunSfc</code></td><td><code>true</code></td><td>sfc /scannow ausführen</td></tr>
+<tr><td><code>DismSource</code></td><td><code>&quot;&quot;</code></td><td>eigene Reparaturquelle, z. B. <code>&quot;wim:D:\\sources\\install.wim:1&quot;</code> von einem Windows-Installationsmedium</td></tr>
+<tr><td><code>DismLimitAccess</code></td><td><code>false</code></td><td>Windows Update nicht als Quelle nutzen (<code>/LimitAccess</code>), nur zusammen mit <code>DismSource</code> sinnvoll</td></tr>
+</tbody></table></div>
+<h2 id="ergebnisse-verstehen">Ergebnisse verstehen</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Meldung von SFC</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td>„keine Integritätsverletzungen gefunden“</td><td>alles in Ordnung</td></tr>
+<tr><td>„beschädigte Dateien gefunden und erfolgreich repariert“</td><td>repariert – Neustart empfohlen</td></tr>
+<tr><td>„beschädigte Dateien gefunden, konnten aber nicht alle repariert werden“</td><td>DISM mit <code>DismSource</code> erneut ausführen, Details in <code>C:\Windows\Logs\CBS\CBS.log</code></td></tr>
+</tbody></table></div>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>Modul wird übersprungen</td></tr>
+<tr><td>Keine Internetverbindung</td><td>DISM findet keine Ersatzdateien – <code>DismSource</code> mit Installationsmedium angeben</td></tr>
+<tr><td>Fortschritt bleibt lange stehen</td><td>normal (z. B. bei 62,3 %) – nicht abbrechen</td></tr>
+<tr><td>Reparatur erfolgreich</td><td>ein Neustart ist oft nötig, damit ersetzte Dateien aktiv werden</td></tr>
+<tr><td>Ausgabe von DISM/SFC steht nicht im CrapCleaner-Log</td><td>eigene Logs: <code>C:\Windows\Logs\DISM\dism.log</code>, <code>C:\Windows\Logs\CBS\CBS.log</code></td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-winsxs.html">WinSxS-Bereinigung</a> – nutzt denselben Komponentenspeicher</li><li><a href="module-wucache.html">Windows-Update-Cache</a> – zusätzlich hilfreich, wenn Updates scheitern</li><li><a href="module-updates.html">Programm-Updates</a> – das andere Modul mit langer Laufzeit</li><li><a href="module-errors.html">Fehlerberichte &amp; Dumps</a> – Berichte vor dem Löschen ggf. zur Fehlersuche nutzen</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-repair.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

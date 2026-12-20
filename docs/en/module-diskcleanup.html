@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disk Cleanup – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-diskcleanup.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html" class="active">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Disk Cleanup</h1>
+<p>Starts Windows Disk Cleanup (<code>cleanmgr</code>) with automatically set categories – usually the module that frees the most space.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>diskcleanup</code></td></tr>
+<tr><td>File</td><td><code>modules\80-DiskCleanup.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>on</td></tr>
+<tr><td>Admin rights</td><td><strong>yes</strong></td></tr>
+<tr><td>Duration</td><td>a few minutes (longer with Windows Update Cleanup)</td></tr>
+<tr><td>Undo</td><td>no</td></tr>
+<tr><td>Analysis</td><td>lists the active categories; size can only be measured after the run</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<p>Disk Cleanup knows many categories (Windows Update Cleanup, thumbnails, Delivery Optimization, previous Windows installations …). Which of them <code>cleanmgr /sagerun:N</code> cleans is stored in the registry.</p>
+<p>With <code>AutoConfigure: true</code> CrapCleaner sets these categories itself: <strong>all</strong> except those in <code>Exclude</code>. Then <code>cleanmgr /sagerun:42</code> runs. A Windows progress window appears. The space gained is measured via the free space on <code>C:</code>.</p>
+<p>Show all categories on your system:</p>
+<div class="codeblock"><pre><code>Get-ChildItem HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches | Select-Object PSChildName</code></pre></div>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>When <code>C:</code> runs out of space – in a test more than 10 GB were freed this way.</li><li>After large Windows updates.</li><li>Suitable for automatic runs, but takes a few minutes.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;diskcleanup&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;Profile&quot;: 42,
+  &quot;AutoConfigure&quot;: true,
+  &quot;Exclude&quot;: [
+    &quot;DownloadsFolder&quot;,
+    &quot;Windows ESD installation files&quot;,
+    &quot;Recycle Bin&quot;
+  ]
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Profile</code></td><td><code>42</code></td><td>profile number for <code>/sagerun:N</code> (0–9999)</td></tr>
+<tr><td><code>AutoConfigure</code></td><td><code>true</code></td><td><code>true</code> = CrapCleaner sets the categories. <code>false</code> = your own selection from <code>cleanmgr /sageset:42</code> applies</td></tr>
+<tr><td><code>Exclude</code></td><td>3 entries</td><td>categories that are never checked</td></tr>
+</tbody></table></div>
+<h3 id="recommended-exclusions">Recommended exclusions</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Category</th><th>Why exclude it</th></tr></thead><tbody>
+<tr><td><code>DownloadsFolder</code></td><td>would <strong>empty your Downloads folder</strong> – excluded by default</td></tr>
+<tr><td><code>Windows ESD installation files</code></td><td>needed for &quot;Reset this PC&quot; – excluded by default</td></tr>
+<tr><td><code>Recycle Bin</code></td><td>there is the <a href="module-recyclebin.html">Recycle bin</a> module for that – excluded by default</td></tr>
+<tr><td><code>Previous Installations</code></td><td>deletes <code>C:\Windows.old</code> – afterwards there is <strong>no way back</strong> to the previous Windows version. Add it if needed.</td></tr>
+</tbody></table></div>
+<h3 id="your-own-selection-instead-of-automatic">Your own selection instead of automatic</h3>
+<div class="codeblock"><pre><code>cleanmgr /sageset:42</code></pre></div>
+<p>Check the categories in the window and set <code>&quot;AutoConfigure&quot;: false</code> in config.json.</p>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>the module is skipped</td></tr>
+<tr><td>Takes very long</td><td>&quot;Windows Update Cleanup&quot; can take 10+ minutes – do not cancel</td></tr>
+<tr><td><code>Previous Installations</code> not excluded</td><td>going back to the previous Windows version after a feature update is impossible</td></tr>
+<tr><td>Space gained is inaccurate</td><td>the change of free space is measured, parallel write operations distort it</td></tr>
+<tr><td>cleanmgr is considered deprecated</td><td>Microsoft recommends &quot;Storage Sense&quot;; cleanmgr is still included in Windows 11 and works</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-winsxs.html">WinSxS cleanup</a> – overlaps with &quot;Windows Update Cleanup&quot;, often finishes in seconds afterwards</li><li><a href="module-wucache.html">Windows Update cache</a> – download cache of Windows Update</li><li><a href="module-recyclebin.html">Recycle bin</a> – excluded here via <code>Exclude</code></li><li><a href="module-temp.html">Temporary files</a> – overlaps for temp folders</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-diskcleanup.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

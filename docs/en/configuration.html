@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/configuration.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html" class="active">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Configuration</h1>
+<p>All settings and the saved module selection are in <code>config.json</code> in the main folder.</p>
+<h2 id="default-file-and-your-own-settings">Default file and your own settings</h2>
+<p><code>config.json</code> belongs to the device and is <strong>not</strong> in the Git repository (<code>.gitignore</code>). The repository only contains the template <code>config.default.json</code> with the default settings. If <code>config.json</code> is missing, CrapCleaner, ProjectCleaner and the config editor create it at startup as a copy of the template and say so.</p>
+<ul><li>Put your own paths, repositories or other personal data only into <code>config.json</code>, never into <code>config.default.json</code>.</li><li>Add new options with their default value to <code>config.default.json</code> as well, so that new devices get them. Existing <code>config.json</code> files are not changed; missing options use their default from the code.</li><li>Back to the factory setting: delete (or rename) <code>config.json</code> and start again.</li></ul>
+<h2 id="editing">Editing</h2>
+<p>The easiest way is the <a href="config-editor.html">config editor</a> in the browser: <code>c</code> in the menu or <code>Start-ConfigEditor.bat</code>. It validates the input, creates a backup in <code>backup\</code> before every save and writes the file as plain JSON <strong>without comments</strong>. The explanation of every option is shown in the editor and in the wiki articles.</p>
+<p>Editing by hand still works (<code>n</code> in the menu opens Notepad). Then the basic rules below apply.</p>
+<h2 id="basic-rules">Basic rules</h2>
+<ul><li>Comments with <code>//</code> or <code>/* ... */</code> are ignored when reading, but the config editor removes them when saving.</li><li>A comma after the last list entry is allowed.</li><li>Write every backslash in paths twice: <code>&quot;C:\\Program Files\\Test&quot;</code> (not needed in the config editor).</li><li>Every module has its own block under <code>&quot;Modules&quot;</code>, named after its ID (e.g. <code>&quot;temp&quot;</code>).</li><li>If an option is missing, the module uses its built-in default.</li></ul>
+<h2 id="structure">Structure</h2>
+<div class="codeblock"><pre><code>{
+  &quot;General&quot;: {
+    &quot;Language&quot;: &quot;auto&quot;,
+    &quot;LogRetentionDays&quot;: 30,
+    &quot;MaxLogFiles&quot;: 50,
+    &quot;MaxBackups&quot;: 20,
+    &quot;SaveSelection&quot;: true
+  },
+  &quot;Modules&quot;: {
+    &quot;temp&quot;: {
+      &quot;Enabled&quot;: true,
+      &quot;MinAgeHours&quot;: 24,
+      &quot;Folders&quot;: [ ... ]
+    },
+    &quot;dns&quot;: {
+      &quot;Enabled&quot;: true
+    }
+  },
+  &quot;ProjectCleaner&quot;: { ... }
+}</code></pre></div>
+<p><code>&quot;Enabled&quot;</code> is the check box in the menu and must be the <strong>first</strong> entry of a module (the config editor always writes it first).</p>
+<h2 id="general-options">General options (<code>General</code>)</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Language</code></td><td><code>&quot;auto&quot;</code></td><td>language of menus, messages and config editor: <code>&quot;auto&quot;</code> (Windows display language, otherwise English), <code>&quot;en&quot;</code> or <code>&quot;de&quot;</code>, see <a href="#language">Language</a></td></tr>
+<tr><td><code>LogRetentionDays</code></td><td><code>30</code></td><td>logs in <code>logs\</code> are deleted after this many days. <code>0</code> = no age limit</td></tr>
+<tr><td><code>MaxLogFiles</code></td><td><code>50</code></td><td>ring buffer: keep at most this many logs, counted per tool (CrapCleaner, ProjectCleaner). When exceeded the oldest is deleted. <code>0</code> = unlimited</td></tr>
+<tr><td><code>MaxBackups</code></td><td><code>20</code></td><td>ring buffer for the backups of the <a href="config-editor.html">config editor</a> in <code>backup\</code>. When exceeded the oldest is deleted. <code>0</code> = unlimited</td></tr>
+<tr><td><code>SaveSelection</code></td><td><code>true</code></td><td>write the menu selection to the <code>&quot;Enabled&quot;</code> values automatically</td></tr>
+</tbody></table></div>
+<p>Both log limits apply at the same time: whatever is too old <strong>or</strong> exceeds the count is deleted. Cleanup happens at startup and after every run, so exactly <code>MaxLogFiles</code> logs are left after a run.</p>
+<h2 id="language">Language</h2>
+<p>CrapCleaner, ProjectCleaner and the config editor are available in English and German. <code>General.Language</code> sets the language:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Value</th><th>Effect</th></tr></thead><tbody>
+<tr><td><code>&quot;auto&quot;</code></td><td>Windows display language if supported, otherwise English</td></tr>
+<tr><td><code>&quot;en&quot;</code></td><td>always English</td></tr>
+<tr><td><code>&quot;de&quot;</code></td><td>always German</td></tr>
+</tbody></table></div>
+<ul><li>The language applies from the next time the configuration is loaded: after <code>r</code> in the menu, after the config editor or at the next start. The config editor switches immediately when you save.</li><li>Messages before the configuration is read (e.g. &quot;config.json is invalid&quot;) appear in the Windows display language.</li><li>The wiki is also available in both languages (link at the top left). The config editor opens it in the configured language.</li><li>The texts are in <code>lang\en.psd1</code> and <code>lang\de.psd1</code>, the texts of the modules directly in the module files, see <a href="extending.html#texts-in-both-languages">Extending</a>.</li><li>Display names in your own <code>config.json</code> (e.g. <code>Label</code> of the temp folders) are not translated.</li></ul>
+<h2 id="the-selection-enabled">The selection (<code>Enabled</code>)</h2>
+<p><code>&quot;Enabled&quot;</code> is the check box of a module in the menu. CrapCleaner writes changes in the menu straight back to the file. <strong>Only</strong> this one value is replaced in the text – your own entries and formatting are kept.</p>
+<p>For this to work, <code>&quot;Enabled&quot;</code> must come before all nested entries (lists, <code>Browsers</code>), ideally as the first entry.</p>
+<ul><li><strong>Factory setting:</strong> <code>s</code> in the menu resets all check boxes to the built-in default of each module.</li><li><strong>Call without menu:</strong> <code>-Modules config</code> uses exactly this saved selection.</li></ul>
+<div class="note">Do not keep config.json open in Notepad while you change check boxes in the menu. If you save in Notepad afterwards, the menu changes are lost. After editing in Notepad press <code>r</code> in the menu. The config editor does not have this problem: the menu waits until it ends, and it detects changes made by others before saving.</div>
+<h2 id="module-options">Module options</h2>
+<p>Every module is described in its own article:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Module</th><th>Main options</th></tr></thead><tbody>
+<tr><td><a href="module-updates.html">Program updates</a></td><td><code>Silent</code>, <code>IncludeUnknown</code>, <code>ExtraArguments</code></td></tr>
+<tr><td><a href="module-repair.html">Repair system files</a></td><td><code>RunDism</code>, <code>RunSfc</code>, <code>DismSource</code>, <code>DismLimitAccess</code></td></tr>
+<tr><td><a href="module-temp.html">Temporary files</a></td><td><code>MinAgeHours</code>, <code>Folders</code></td></tr>
+<tr><td><a href="module-browser.html">Browser cache</a></td><td><code>Browsers</code>, <code>SkipIfRunning</code></td></tr>
+<tr><td><a href="module-recyclebin.html">Recycle bin</a></td><td><code>Drives</code></td></tr>
+<tr><td><a href="module-wucache.html">Windows Update cache</a></td><td><code>CleanDownloadCache</code>, <code>CleanDeliveryOptimization</code></td></tr>
+<tr><td><a href="module-errors.html">Error reports &amp; dumps</a></td><td><code>MinAgeHours</code>, individual sources</td></tr>
+<tr><td><a href="module-prefetch.html">Prefetch</a></td><td><code>MinAgeHours</code></td></tr>
+<tr><td><a href="module-diskcleanup.html">Disk Cleanup</a></td><td><code>Profile</code>, <code>AutoConfigure</code>, <code>Exclude</code></td></tr>
+<tr><td><a href="module-winsxs.html">WinSxS cleanup</a></td><td><code>ResetBase</code></td></tr>
+<tr><td><a href="module-dns.html">DNS cache</a></td><td>–</td></tr>
+</tbody></table></div>
+<h2 id="projectcleaner">ProjectCleaner</h2>
+<p>The block <code>&quot;ProjectCleaner&quot;</code> sits next to <code>&quot;General&quot;</code> and <code>&quot;Modules&quot;</code> and belongs to the separate tool <code>Start-ProjectCleaner.bat</code>. It has no <code>&quot;Enabled&quot;</code>. Options: <code>Repositories</code>, <code>Folders</code>, <code>Files</code>, <code>OnlyNextToProjectFile</code>, <code>ProjectFilePatterns</code>, <code>ExcludeFolders</code>, <code>SkipGitTracked</code>, <code>RemoveFolders</code>, <code>WarnIfRunning</code>, <code>ShutdownBuildServers</code>. Description see <a href="projectcleaner.html#configuration">ProjectCleaner</a>.</p>
+<p>Older files with the block <code>&quot;ProjektCleaner&quot;</code> (former German spelling) are converted to <code>&quot;ProjectCleaner&quot;</code> automatically at the next start.</p>
+<h2 id="errors-in-config-json">Errors in config.json</h2>
+<p>If the file is invalid, CrapCleaner does not start and reports &quot;config.json is invalid&quot;. A single backslash is reported with its line number, e.g. <code>Line 84: &quot;C:\Source\Repos&quot; - write every backslash in paths twice</code>. For other errors the message only names a character position, which does not match the line in the editor because the comments were removed. Common causes:</p>
+<ul><li>single instead of double backslash in a path (<code>&quot;C:\Temp&quot;</code> instead of <code>&quot;C:\\Temp&quot;</code>)</li><li>missing comma between two entries</li><li>missing quotes around a name or text</li><li>a bracket <code>{ }</code> or <code>[ ]</code> not closed</li></ul>
+<p>In the running menu the previous configuration stays active after <code>r</code> if there is an error.</p>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="config-editor.html">Config editor</a> – edit config.json in the browser, backups</li><li><a href="usage.html">Usage</a> – menu and parameters</li><li><a href="module-temp.html">Temporary files</a> – add your own folders</li><li><a href="extending.html">Extending</a> – new modules with their own options</li><li><a href="projectcleaner.html">ProjectCleaner</a> – delete build folders in repositories</li></ul>
+
+</article>
+<footer>Generated from <code>en/configuration.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Windows Update cache – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-wucache.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html" class="active">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Windows Update cache</h1>
+<p>Deletes already downloaded update packages and the Delivery Optimization cache.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>wucache</code></td></tr>
+<tr><td>File</td><td><code>modules\50-WindowsUpdateCache.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>off</td></tr>
+<tr><td>Admin rights</td><td><strong>yes</strong></td></tr>
+<tr><td>Duration</td><td>seconds to a few minutes</td></tr>
+<tr><td>Undo</td><td>no – Windows Update downloads missing packages again when needed</td></tr>
+<tr><td>Analysis</td><td>size of the download cache; Delivery Optimization can only be measured when cleaning</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<ol><li><strong>Download cache</strong> (<code>C:\Windows\SoftwareDistribution\Download</code>): briefly stops the services Windows Update (<code>wuauserv</code>) and BITS, empties the folder and starts the services again – but only those that were running before.</li><li><strong>Delivery Optimization</strong>: deletes update data that Windows shares with other PCs via <code>Delete-DeliveryOptimizationCache</code>. The space is measured via the free space on <code>C:</code>.</li></ol>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>When Windows Update hangs or updates fail again and again – a fresh download often helps.</li><li>After large feature updates, when the cache takes up several GB.</li><li><strong>Not</strong> while Windows is installing updates or a restart for updates is pending.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;wucache&quot;: {
+  &quot;Enabled&quot;: false,
+  &quot;CleanDownloadCache&quot;: true,
+  &quot;CleanDeliveryOptimization&quot;: true
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>CleanDownloadCache</code></td><td><code>true</code></td><td>empty <code>SoftwareDistribution\Download</code></td></tr>
+<tr><td><code>CleanDeliveryOptimization</code></td><td><code>true</code></td><td>empty the Delivery Optimization cache</td></tr>
+</tbody></table></div>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>the module is skipped</td></tr>
+<tr><td>Windows is installing updates</td><td>the download cache is skipped automatically (&quot;TrustedInstaller is running&quot;)</td></tr>
+<tr><td>A service cannot be stopped</td><td>the download cache is skipped, message in the result line</td></tr>
+<tr><td>Pending updates</td><td>must be downloaded again</td></tr>
+<tr><td>Space measurement of Delivery Optimization</td><td>inaccurate if other programs write or delete at the same time</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-diskcleanup.html">Disk Cleanup</a> – &quot;Windows Update Cleanup&quot; removes old installed updates</li><li><a href="module-winsxs.html">WinSxS cleanup</a> – cleans up the component store after updates</li><li><a href="module-repair.html">Repair system files</a> – when updates fail because of damaged system files</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-wucache.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

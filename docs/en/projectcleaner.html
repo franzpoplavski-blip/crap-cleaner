@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ProjectCleaner – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/projectcleaner.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html" class="active">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>ProjectCleaner</h1>
+<p>Separate tool next to CrapCleaner: deletes build output and IDE caches (<code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code> …) in development repositories when Visual Studio, Rider or MSBuild choke on stale states.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>Start</td><td><code>Start-ProjectCleaner.bat</code> (double-click, or drag a folder onto the file)</td></tr>
+<tr><td>File</td><td><code>ProjectCleaner.ps1</code></td></tr>
+<tr><td>Configuration</td><td><code>config.json</code>, block <code>&quot;ProjectCleaner&quot;</code> (not under <code>&quot;Modules&quot;</code>)</td></tr>
+<tr><td>Admin rights</td><td>no</td></tr>
+<tr><td>Duration</td><td>seconds to a few minutes, depending on the number of folders</td></tr>
+<tr><td>Undo</td><td>no, but everything is recreated at the next build or when the IDE opens</td></tr>
+<tr><td>Analysis</td><td>always first: list of all matches with size, deletion only after confirmation</td></tr>
+</tbody></table></div>
+<h2 id="what-the-tool-does">What the tool does</h2>
+<p>The given folders are searched with all subfolders. Deleted are:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>What</th><th>Default</th><th>Condition</th></tr></thead><tbody>
+<tr><td>folders from <code>Folders</code></td><td><code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code></td><td>completely, with their content</td></tr>
+<tr><td>of these <code>OnlyNextToProjectFile</code></td><td><code>bin</code>, <code>obj</code></td><td>only if a project file lies in the same folder (<code>*.csproj</code>, <code>*.vbproj</code>, <code>*.fsproj</code>, <code>*.vcxproj</code>, <code>*.sqlproj</code>)</td></tr>
+<tr><td>files from <code>Files</code></td><td>none</td><td>e.g. <code>*.suo</code>, <code>*.csproj.user</code></td></tr>
+</tbody></table></div>
+<p>Never touched:</p>
+<ul><li>folders from <code>ExcludeFolders</code> (default <code>.git</code>, <code>node_modules</code>): not searched at all.</li><li>folders and files that contain <strong>files under Git version control</strong> (<code>SkipGitTracked</code>). They appear in grey with &quot;contains version-controlled files (Git) - skipped&quot;.</li><li>junctions and symbolic links: not followed, their target stays untouched.</li><li>drive roots, system folders and user profiles as start folders (same protection as for <a href="module-temp.html">Temporary files</a>).</li></ul>
+<p>A matched folder is not searched further: an <code>obj</code> inside <code>bin</code> is not counted twice.</p>
+<h2 id="usage">Usage</h2>
+<p><strong>Menu:</strong> double-clicking <code>Start-ProjectCleaner.bat</code> shows the repositories from config.json:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Input</th><th>Function</th></tr></thead><tbody>
+<tr><td>Enter</td><td>all repositories from the list</td></tr>
+<tr><td><code>1 3</code> or <code>2-4</code></td><td>only these repositories</td></tr>
+<tr><td>a path, e.g. <code>C:\Source\MyRepo</code></td><td>this folder (also without an entry in config.json; separate several with <code>;</code>)</td></tr>
+<tr><td><code>c</code></td><td>edit the configuration in the browser (<a href="config-editor.html">config editor</a>), reloaded automatically afterwards</td></tr>
+<tr><td><code>n</code></td><td>open config.json in Notepad (reloaded automatically afterwards)</td></tr>
+<tr><td><code>q</code></td><td>quit</td></tr>
+</tbody></table></div>
+<p>Then the list of matches with their size appears. Nothing is deleted before &quot;Delete these entries now? (y/N)&quot;.</p>
+<p><strong>Drag a folder onto the .bat:</strong> cleans exactly this folder, with list of matches and confirmation.</p>
+<p><strong>Parameters:</strong></p>
+<div class="codeblock"><pre><code>.\ProjectCleaner.ps1 -Path &quot;C:\Source\MyRepo&quot; -Analyze      # show only
+.\ProjectCleaner.ps1 -Path &quot;C:\Source\A;C:\Source\B&quot;        # two folders, with confirmation
+.\ProjectCleaner.ps1 -Yes                                    # all from config.json, without confirmation</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>-Path</code></td><td>folders, several separated with <code>;</code>. Without <code>-Path</code> (and without <code>-Yes</code>) the menu starts</td></tr>
+<tr><td><code>-Analyze</code></td><td>only show, delete nothing (also applies in the menu)</td></tr>
+<tr><td><code>-Yes</code></td><td>delete without confirmation. Without <code>-Path</code> all repositories from config.json apply</td></tr>
+</tbody></table></div>
+<p>Every run writes a log to <code>logs\ProjectCleaner_&lt;date&gt;_&lt;mode&gt;.log</code>; retention follows <code>General.LogRetentionDays</code> (days) and <code>General.MaxLogFiles</code> (count, counted separately for ProjectCleaner logs).</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>Build errors that do not go away after &quot;Clean Solution&quot;: outdated files in <code>obj</code> (e.g. <code>project.assets.json</code> after a package or framework change), duplicate assembly attributes, wrong references.</li><li>IntelliSense or code analysis shows errors although the build succeeds: delete the cache in <code>.vs</code> or <code>.idea</code>.</li><li>After switching between branches with different target frameworks or SDK versions.</li><li>To free space: <code>bin</code>/<code>obj</code> of old projects can take up several GB.</li></ul>
+<p>Do <strong>not</strong> use it:</p>
+<ul><li>with the solution open: files are locked, the result is incomplete (see below).</li><li>for IntelliJ/Java projects where <code>.idea</code> contains the actual project configuration and is <strong>not</strong> checked in. Then remove <code>.idea</code> from <code>Folders</code>.</li></ul>
+<div class="note">What is lost in <code>.vs</code> and <code>.idea</code>: open files, breakpoints, window layout, startup project or run configurations that are not saved as &quot;shared&quot;. The build itself is not affected.</div>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;ProjectCleaner&quot;: {
+  &quot;Repositories&quot;: [ &quot;C:\\Source\\MyRepo&quot;, &quot;%USERPROFILE%\\source\\repos&quot; ],
+  &quot;Folders&quot;: [ &quot;bin&quot;, &quot;obj&quot;, &quot;.vs&quot;, &quot;.idea&quot; ],
+  &quot;Files&quot;: [],
+  &quot;OnlyNextToProjectFile&quot;: [ &quot;bin&quot;, &quot;obj&quot; ],
+  &quot;ProjectFilePatterns&quot;: [ &quot;*.csproj&quot;, &quot;*.vbproj&quot;, &quot;*.fsproj&quot;, &quot;*.vcxproj&quot;, &quot;*.sqlproj&quot; ],
+  &quot;ExcludeFolders&quot;: [ &quot;.git&quot;, &quot;node_modules&quot; ],
+  &quot;SkipGitTracked&quot;: true,
+  &quot;RemoveFolders&quot;: true,
+  &quot;WarnIfRunning&quot;: [ &quot;devenv&quot;, &quot;rider64&quot;, &quot;MSBuild&quot; ],
+  &quot;ShutdownBuildServers&quot;: false
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Repositories</code></td><td>empty</td><td>folders for the menu and for <code>-Yes</code>. A single repository or a folder with many. <code>%VARIABLES%</code> allowed</td></tr>
+<tr><td><code>Folders</code></td><td><code>bin</code>, <code>obj</code>, <code>.vs</code>, <code>.idea</code></td><td>folder names that are deleted. Wildcards <code>*</code> and <code>?</code> allowed, e.g. <code>TestResults</code>, <code>_ReSharper.Caches</code></td></tr>
+<tr><td><code>Files</code></td><td>empty</td><td>file names that are deleted, e.g. <code>*.suo</code>, <code>*.csproj.user</code>, <code>*.DotSettings.user</code></td></tr>
+<tr><td><code>OnlyNextToProjectFile</code></td><td><code>bin</code>, <code>obj</code></td><td>delete these folders only if a project file lies next to them. Empty list = always delete</td></tr>
+<tr><td><code>ProjectFilePatterns</code></td><td><code>*.csproj</code>, <code>*.vbproj</code>, <code>*.fsproj</code>, <code>*.vcxproj</code>, <code>*.sqlproj</code></td><td>what counts as a project file</td></tr>
+<tr><td><code>ExcludeFolders</code></td><td><code>.git</code>, <code>node_modules</code></td><td>folders that are not searched</td></tr>
+<tr><td><code>SkipGitTracked</code></td><td><code>true</code></td><td>skip matches that contain versioned files. Needs <code>git</code> in PATH, otherwise runs without this check</td></tr>
+<tr><td><code>RemoveFolders</code></td><td><code>true</code></td><td>remove the emptied folder itself. <code>false</code> = the empty folder stays</td></tr>
+<tr><td><code>WarnIfRunning</code></td><td><code>devenv</code>, <code>rider64</code>, <code>MSBuild</code></td><td>warn before deleting if these processes are running</td></tr>
+<tr><td><code>ShutdownBuildServers</code></td><td><code>false</code></td><td>run <code>dotnet build-server shutdown</code> before deleting (stops MSBuild nodes and VBCSCompiler)</td></tr>
+</tbody></table></div>
+<p>Names in <code>Folders</code>, <code>Files</code> and <code>ExcludeFolders</code> are <strong>names only</strong>, not paths: <code>bin</code> matches every folder named <code>bin</code>, no matter how deep.</p>
+<p>Older configurations with the block <code>&quot;ProjektCleaner&quot;</code> (former German spelling) are converted automatically at the next start.</p>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Visual Studio / Rider is running</td><td>warning before deleting. Locked files stay (&quot;in use&quot;), the folder is then not removed. Close the IDE and start again.</td></tr>
+<tr><td>&quot;in use&quot; although the IDE is closed</td><td>MSBuild nodes or the compiler server keep running for a few minutes. Set <code>ShutdownBuildServers: true</code> or run <code>dotnet build-server shutdown</code>.</td></tr>
+<tr><td><code>bin</code>/<code>obj</code> is not found</td><td>there is no project file with a matching extension in the folder (e.g. <code>*.esproj</code>, <code>*.wapproj</code>, <code>*.shproj</code>). Add the extension to <code>ProjectFilePatterns</code>.</td></tr>
+<tr><td>Entry in grey &quot;contains version-controlled files (Git)&quot;</td><td>the folder contains checked-in files, e.g. shared <code>.idea</code> settings or a checked-in <code>bin</code> with tools. Intended.</td></tr>
+<tr><td>Folder is outside a Git repository</td><td>no Git check possible, the match is deleted normally. Check the list of matches first.</td></tr>
+<tr><td>Folder remains after deleting</td><td>it contains a junction or symlink (never followed) or locked files.</td></tr>
+<tr><td><code>.idea</code> deleted, project broken in IntelliJ</td><td><code>.idea</code> was the only project configuration. Remove <code>.idea</code> from <code>Folders</code> and import the project again.</td></tr>
+<tr><td><code>packages</code> in <code>Folders</code></td><td>old NuGet <code>packages.config</code> projects download the packages again at the next build (internet needed).</td></tr>
+<tr><td>Start folder is a system folder or a user profile</td><td>&quot;Protected folder, will not be searched&quot;. Give a subfolder, e.g. <code>%USERPROFILE%\source\repos</code>.</td></tr>
+<tr><td>Without admin rights</td><td>no difference, the tool does not need any. Folders the user has no access to are skipped.</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="configuration.html">Configuration</a>: rules of config.json (backslashes, comments)</li><li><a href="config-editor.html">Config editor</a>: edit the options above in the browser (<code>c</code> in the menu)</li><li><a href="module-temp.html">Temporary files</a>: empty fixed cache folders regularly, e.g. the NuGet HTTP cache</li><li><a href="usage.html">Usage</a>: CrapCleaner itself</li></ul>
+
+</article>
+<footer>Generated from <code>en/projectcleaner.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/usage.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html" class="active">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Usage</h1>
+<p>How to start CrapCleaner, use the menu, pass parameters and automate runs.</p>
+<h2 id="starting">Starting</h2>
+<ul><li><strong>Double-click</strong> <code>Start-CrapCleaner.bat</code> in the main folder to open the menu.</li><li><strong>PowerShell:</strong> <code>.\CrapCleaner.ps1</code> in the main folder.</li></ul>
+<p>If admin rights are missing, the script asks for them via UAC and opens in a new window. If you decline, it continues with limited rights: modules that need admin rights are shown in grey with <strong>A</strong> in the menu and skipped during the run.</p>
+<h2 id="analyze-or-clean">Analyze or clean</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Mode</th><th>What happens</th><th>When</th></tr></thead><tbody>
+<tr><td>Analyze (<code>a</code> / <code>-Analyze</code>)</td><td>shows per module how much space would be freed – <strong>deletes nothing</strong></td><td>always first, especially after changing the configuration</td></tr>
+<tr><td>Clean (<code>b</code> / without <code>-Analyze</code>)</td><td>runs the modules, with a confirmation</td><td>when the analysis looks plausible</td></tr>
+</tbody></table></div>
+<p>At the end a summary shows freed space, number of files and duration per module.</p>
+<div class="note">Some modules (Disk Cleanup, WinSxS, Delivery Optimization) can only measure the space after the run. They measure the difference of free space on <code>C:</code> – if other programs are running at the same time, the value can be off.</div>
+<h2 id="menu">Menu</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Input</th><th>Function</th></tr></thead><tbody>
+<tr><td><code>1 3 5</code> or <code>2-4</code></td><td>check or uncheck modules</td></tr>
+<tr><td><code>*</code> / <code>0</code></td><td>select all / none</td></tr>
+<tr><td><code>s</code></td><td>restore the factory setting</td></tr>
+<tr><td><code>a</code></td><td>analyze</td></tr>
+<tr><td><code>b</code></td><td>clean</td></tr>
+<tr><td><code>i 3</code></td><td>info and current options of module 3</td></tr>
+<tr><td><code>c</code></td><td>edit the configuration in the browser (<a href="config-editor.html">config editor</a>), reloaded automatically afterwards</td></tr>
+<tr><td><code>n</code></td><td>open config.json in Notepad</td></tr>
+<tr><td><code>r</code></td><td>reload config.json</td></tr>
+<tr><td><code>q</code></td><td>quit</td></tr>
+</tbody></table></div>
+<p>The selection is saved in <code>config.json</code> immediately and loaded again at the next start. A <strong>!</strong> in front of a module means: read the note (<code>i &lt;no&gt;</code>).</p>
+<h2 id="parameters">Parameters</h2>
+<div class="codeblock"><pre><code>.\CrapCleaner.ps1 -List                             # show modules with status
+.\CrapCleaner.ps1 -Modules temp,browser -Analyze    # analyze only
+.\CrapCleaner.ps1 -Modules config -Yes              # saved selection without confirmation
+.\CrapCleaner.ps1 -Modules all -Analyze             # analyze all modules
+.\CrapCleaner.ps1 -NoElevate                        # without admin rights</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Parameter</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>-Modules</code></td><td>module IDs, comma separated. <code>config</code> = selection from config.json, <code>all</code> = all</td></tr>
+<tr><td><code>-Analyze</code></td><td>analyze only</td></tr>
+<tr><td><code>-Yes</code></td><td>no confirmation</td></tr>
+<tr><td><code>-List</code></td><td>list modules (active / factory setting / admin)</td></tr>
+<tr><td><code>-NoElevate</code></td><td>no UAC prompt, admin modules are skipped</td></tr>
+</tbody></table></div>
+<p>All parameters also work with the .bat: <code>Start-CrapCleaner.bat -Modules config -Analyze</code>.</p>
+<h2 id="running-automatically-task-scheduler">Running automatically (Task Scheduler)</h2>
+<p>Example: every Sunday at 10 am with the saved selection, with highest privileges (then there is no UAC prompt):</p>
+<div class="codeblock"><pre><code>schtasks /Create /TN &quot;CrapCleaner&quot; /SC WEEKLY /D SUN /ST 10:00 /RL HIGHEST /TR &quot;powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\Tools\CrapCleaner\CrapCleaner.ps1 -Modules config -Yes&quot;</code></pre></div>
+<div class="note">Adjust the path to where CrapCleaner is stored. For automatic runs do not choose modules with a long run time or prompts (<a href="module-repair.html">Repair system files</a>, <a href="module-updates.html">Program updates</a>). A running browser is skipped by the <a href="module-browser.html">browser cache</a> module.</div>
+<h2 id="language">Language</h2>
+<p>Menus and messages are available in English and German. By default the Windows display language is used (<code>&quot;Language&quot;: &quot;auto&quot;</code>); set it permanently with <code>General.Language</code> (<code>&quot;en&quot;</code> or <code>&quot;de&quot;</code>), see <a href="configuration.html#language">Configuration</a>. The menu keys (<code>a</code>, <code>b</code>, <code>c</code> …) are the same in both languages, prompts accept <code>y</code>/<code>j</code> and <code>n</code>.</p>
+<h2 id="logs">Logs</h2>
+<p>Every run writes a log to <code>logs\CrapCleaner_&lt;date&gt;_&lt;mode&gt;.log</code>. Old logs are deleted after <code>General.LogRetentionDays</code> days; in addition at most <code>General.MaxLogFiles</code> logs are kept, the oldest goes first (see <a href="configuration.html#general-options">Configuration</a>).</p>
+<p>The screen output of external programs (DISM, sfc, winget, cleanmgr) is <strong>not</strong> in the log, only their call and result. These programs write detailed logs themselves, e.g. <code>C:\Windows\Logs\DISM\dism.log</code> and <code>C:\Windows\Logs\CBS\CBS.log</code>.</p>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Problem</th><th>Cause / solution</th></tr></thead><tbody>
+<tr><td>The window closes immediately</td><td>The menu continues in the new admin window – the original window closes on purpose.</td></tr>
+<tr><td>&quot;Running scripts is disabled on this system&quot;</td><td>Start via <code>Start-CrapCleaner.bat</code>, it sets <code>-ExecutionPolicy Bypass</code>.</td></tr>
+<tr><td>Modules are &quot;skipped - administrator rights required&quot;</td><td>UAC declined or <code>-NoElevate</code> set.</td></tr>
+<tr><td>&quot;in use/skipped&quot;</td><td>Files are currently used by a program. Normal, not an error.</td></tr>
+<tr><td>&quot;config.json is invalid&quot;</td><td>Syntax error in the file, see <a href="configuration.html#errors-in-config-json">Configuration</a>.</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="configuration.html">Configuration</a> – set selection and options permanently</li><li><a href="index.html">Overview</a> – which module for which purpose</li><li><a href="projectcleaner.html">ProjectCleaner</a> – separate tool for <code>bin</code>/<code>obj</code>/<code>.vs</code>/<code>.idea</code> in repositories</li></ul>
+
+</article>
+<footer>Generated from <code>en/usage.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Temporary files – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-temp.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html" class="active">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Temporary files</h1>
+<p>Empties temp and cache folders from a freely extendable list – the core module of CrapCleaner.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>temp</code></td></tr>
+<tr><td>File</td><td><code>modules\20-TempFiles.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>on</td></tr>
+<tr><td>Admin rights</td><td>partly – without admin only your own profile, not <code>C:\Windows\Temp</code></td></tr>
+<tr><td>Duration</td><td>seconds</td></tr>
+<tr><td>Undo</td><td>no</td></tr>
+<tr><td>Analysis</td><td>shows size and number of files per folder</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<p>It goes through all entries in <code>temp.Folders</code> and deletes files in them that are older than <code>MinAgeHours</code>. Then empty subfolders are removed. The folder itself always stays so that its permissions are kept.</p>
+<p>Preconfigured in <code>config.default.json</code>:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Entry</th><th>Path</th></tr></thead><tbody>
+<tr><td>Windows\Temp</td><td><code>%windir%\Temp</code></td></tr>
+<tr><td>Benutzer-Temp (user temp)</td><td><code>{USER}\AppData\Local\Temp</code> (every user profile)</td></tr>
+<tr><td>Internet-Cache (INet)</td><td><code>{USER}\AppData\Local\Microsoft\Windows\INetCache</code> (without minimum age)</td></tr>
+</tbody></table></div>
+<p>The display names (<code>Label</code>) are your own data in config.json and are not translated; change them freely.</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li><strong>Regularly</strong>, e.g. weekly – the module is harmless thanks to the minimum age.</li><li>When a program does not clean up its cache itself: add the folder to the list.</li><li><strong>Not</strong> with <code>MinAgeHours: 0</code> for <code>Temp</code> while installations are running.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>MinAgeHours</code></td><td><code>24</code></td><td>delete only files that are older (applies to all folders without their own value). <code>0</code> = everything</td></tr>
+<tr><td><code>Folders</code></td><td>3 entries</td><td>list of folders, see below</td></tr>
+</tbody></table></div>
+<h3 id="adding-your-own-folders">Adding your own folders</h3>
+<p>Add a line under <code>Modules.temp.Folders</code>:</p>
+<div class="codeblock"><pre><code>&quot;Folders&quot;: [
+  { &quot;Label&quot;: &quot;Windows\\Temp&quot;, &quot;Path&quot;: &quot;%windir%\\Temp&quot; },
+  { &quot;Label&quot;: &quot;Discord cache&quot;, &quot;Path&quot;: &quot;{USER}\\AppData\\Roaming\\discord\\Cache&quot;, &quot;MinAgeHours&quot;: 0 },
+  { &quot;Label&quot;: &quot;My logs&quot;,       &quot;Path&quot;: &quot;C:\\Tools\\MyProgram\\Logs&quot;, &quot;Pattern&quot;: [&quot;*.log&quot;, &quot;*.old&quot;], &quot;MinAgeHours&quot;: 168 },
+]</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Field</th><th>Required</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>Path</code></td><td>yes</td><td>folder path (placeholders see below)</td></tr>
+<tr><td><code>Label</code></td><td>no</td><td>display name, default: the path</td></tr>
+<tr><td><code>Pattern</code></td><td>no</td><td>file pattern as text or list, e.g. <code>[&quot;*.log&quot;]</code>. Default: all files</td></tr>
+<tr><td><code>MinAgeHours</code></td><td>no</td><td>minimum age for this folder only</td></tr>
+<tr><td><code>Recurse</code></td><td>no</td><td>include subfolders. Default: <code>true</code></td></tr>
+<tr><td><code>Enabled</code></td><td>no</td><td>entry active. Default: <code>true</code></td></tr>
+</tbody></table></div>
+<h3 id="placeholders-in-paths">Placeholders in paths</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Placeholder</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td><code>%VARIABLE%</code></td><td>Windows environment variable</td><td><code>%windir%\\Temp</code>, <code>%LOCALAPPDATA%\\App\\Cache</code></td></tr>
+<tr><td><code>{USER}</code></td><td>inserted for <strong>every</strong> user profile</td><td><code>{USER}\\AppData\\Local\\Temp</code></td></tr>
+<tr><td><code>*</code> and <code>?</code></td><td>wildcards for folder names</td><td><code>{USER}\\AppData\\Local\\Packages\\MSTeams_*\\...</code></td></tr>
+</tbody></table></div>
+<p><code>%LOCALAPPDATA%</code> and <code>%TEMP%</code> only apply to the logged-on user. For all users use <code>{USER}\\AppData\\Local\\...</code>.</p>
+<p>In the <a href="config-editor.html">config editor</a> &quot;Add from template&quot; offers ready-made entries: Windows\Temp, user temp, Internet cache, DirectX and NVIDIA shader cache, Discord, Teams and an example for program logs with <code>Pattern</code>. There every folder is a card, backslashes are not doubled.</p>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>only your own profile. <code>C:\Windows\Temp</code> is not read.</td></tr>
+<tr><td>Files in use</td><td>are skipped and counted as &quot;in use/skipped&quot; – normal</td></tr>
+<tr><td>Protected path entered</td><td>skipped with &quot;BLOCKED&quot; (drive roots, <code>C:\Windows</code>, Program Files, ProgramData, user profiles with Desktop/Documents/Downloads)</td></tr>
+<tr><td>Folder does not exist</td><td>skipped without a message</td></tr>
+<tr><td>Single backslash in the path</td><td>config.json is invalid and CrapCleaner does not start</td></tr>
+<tr><td>Program cache emptied while the program is running</td><td>locked files stay; the program rebuilds its cache, the first start may be slower</td></tr>
+</tbody></table></div>
+<div class="note">Deleted files do <strong>not</strong> go to the recycle bin. Always check your own entries with <code>a</code> (analyze) first.</div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-browser.html">Browser cache</a> – browser caches with a check whether the browser is running</li><li><a href="module-errors.html">Error reports &amp; dumps</a> – more throw-away files from Windows</li><li><a href="module-diskcleanup.html">Disk Cleanup</a> – Windows' own cleanup, partly overlapping</li><li><a href="extending.html">Extending</a> – when a module of your own makes more sense than a folder entry</li><li><a href="configuration.html">Configuration</a></li></ul>
+
+</article>
+<footer>Generated from <code>en/module-temp.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS-Cache – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-dns.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html" class="active">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>DNS-Cache</h1>
+<p>Leert den DNS-Zwischenspeicher von Windows – entspricht <code>ipconfig /flushdns</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>dns</code></td></tr>
+<tr><td>Datei</td><td><code>modules\90-DnsCache.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>an</td></tr>
+<tr><td>Adminrechte</td><td>nein (Anzahl der Einträge nur mit Admin sichtbar)</td></tr>
+<tr><td>Dauer</td><td>unter einer Sekunde</td></tr>
+<tr><td>Rückgängig</td><td>nicht nötig – Windows füllt den Cache automatisch neu</td></tr>
+<tr><td>Analyse</td><td>Anzahl der Einträge im Cache</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<p>Windows merkt sich, zu welcher IP-Adresse ein Name wie <code>example.com</code> gehört. Das Modul leert diesen Speicher mit <code>Clear-DnsClientCache</code> (Rückfall auf <code>ipconfig /flushdns</code>). Platz wird dabei nicht frei.</p>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Wenn eine Webseite nach einem Umzug oder einer Änderung nicht erreichbar ist.</li><li>Nach Änderungen an der <code>hosts</code>-Datei, am Router oder am DNS-Server.</li><li>Völlig harmlos, darum standardmäßig an – der erste Seitenaufruf danach dauert nur Millisekunden länger.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<p>Keine Optionen außer <code>&quot;Enabled&quot;</code>.</p>
+<div class="codeblock"><pre><code>&quot;dns&quot;: { &quot;Enabled&quot;: true }</code></pre></div>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>Analyse zeigt „0 Einträge“, obwohl der Cache gefüllt ist. Das Leeren funktioniert trotzdem.</td></tr>
+<tr><td>Problem besteht weiter</td><td>Ursache liegt nicht im Windows-Cache – auch den <a href="module-browser.html">Browser-Cache</a> leeren oder Router neu starten</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-browser.html">Browser-Cache</a> – bei Problemen mit Webseiten zusätzlich leeren</li><li><a href="usage.html">Bedienung</a></li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-dns.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenträgerbereinigung – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/module-diskcleanup.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html" class="active">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Datenträgerbereinigung</h1>
+<p>Startet die Windows-Datenträgerbereinigung (<code>cleanmgr</code>) mit automatisch gesetzten Kategorien – meist das Modul mit dem größten Platzgewinn.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Eigenschaft</th><th>Wert</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>diskcleanup</code></td></tr>
+<tr><td>Datei</td><td><code>modules\80-DiskCleanup.ps1</code></td></tr>
+<tr><td>Werkseinstellung</td><td>an</td></tr>
+<tr><td>Adminrechte</td><td><strong>ja</strong></td></tr>
+<tr><td>Dauer</td><td>einige Minuten (mit Windows Update-Bereinigung auch länger)</td></tr>
+<tr><td>Rückgängig</td><td>nein</td></tr>
+<tr><td>Analyse</td><td>listet die aktiven Kategorien; Größe erst nach dem Lauf messbar</td></tr>
+</tbody></table></div>
+<h2 id="was-macht-das-modul">Was macht das Modul</h2>
+<p>Die Datenträgerbereinigung kennt viele Kategorien (Windows Update-Bereinigung, Miniaturansichten, Lieferoptimierung, alte Windows-Installationen …). Welche davon <code>cleanmgr /sagerun:N</code> bereinigt, steht in der Registry.</p>
+<p>Mit <code>AutoConfigure: true</code> setzt CrapCleaner diese Kategorien selbst: <strong>alle</strong> außer denen in <code>Exclude</code>. Danach läuft <code>cleanmgr /sagerun:42</code>. Ein Fortschrittsfenster von Windows erscheint. Der Platzgewinn wird über den freien Speicher auf <code>C:</code> gemessen.</p>
+<p>Alle Kategorien auf deinem System anzeigen:</p>
+<div class="codeblock"><pre><code>Get-ChildItem HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches | Select-Object PSChildName</code></pre></div>
+<h2 id="wann-nutzen">Wann nutzen</h2>
+<ul><li>Bei Platzmangel auf <code>C:</code> – im Test wurden so über 10 GB frei.</li><li>Nach großen Windows-Updates.</li><li>Für automatische Läufe geeignet, dauert aber einige Minuten.</li></ul>
+<h2 id="configuration">Konfiguration</h2>
+<div class="codeblock"><pre><code>&quot;diskcleanup&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;Profile&quot;: 42,
+  &quot;AutoConfigure&quot;: true,
+  &quot;Exclude&quot;: [
+    &quot;DownloadsFolder&quot;,
+    &quot;Windows ESD installation files&quot;,
+    &quot;Recycle Bin&quot;
+  ]
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Standard</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Profile</code></td><td><code>42</code></td><td>Profilnummer für <code>/sagerun:N</code> (0–9999)</td></tr>
+<tr><td><code>AutoConfigure</code></td><td><code>true</code></td><td><code>true</code> = Kategorien setzt CrapCleaner. <code>false</code> = es gilt deine eigene Auswahl aus <code>cleanmgr /sageset:42</code></td></tr>
+<tr><td><code>Exclude</code></td><td>3 Einträge</td><td>Kategorien, die nie angehakt werden</td></tr>
+</tbody></table></div>
+<h3 id="recommended-exclusions">Empfohlene Ausschlüsse</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Kategorie</th><th>Warum ausschließen</th></tr></thead><tbody>
+<tr><td><code>DownloadsFolder</code></td><td>würde deinen <strong>Downloads-Ordner leeren</strong> – standardmäßig ausgeschlossen</td></tr>
+<tr><td><code>Windows ESD installation files</code></td><td>wird für „Diesen PC zurücksetzen“ gebraucht – standardmäßig ausgeschlossen</td></tr>
+<tr><td><code>Recycle Bin</code></td><td>dafür gibt es das Modul <a href="module-recyclebin.html">Papierkorb</a> – standardmäßig ausgeschlossen</td></tr>
+<tr><td><code>Previous Installations</code></td><td>löscht <code>C:\Windows.old</code> – danach ist <strong>kein Zurück</strong> zur vorherigen Windows-Version mehr möglich. Bei Bedarf ergänzen.</td></tr>
+</tbody></table></div>
+<h3 id="eigene-auswahl-statt-automatik">Eigene Auswahl statt Automatik</h3>
+<div class="codeblock"><pre><code>cleanmgr /sageset:42</code></pre></div>
+<p>Kategorien im Fenster anhaken und in der config.json <code>&quot;AutoConfigure&quot;: false</code> setzen.</p>
+<h2 id="moegliche-probleme">Mögliche Probleme</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Folge</th></tr></thead><tbody>
+<tr><td>Ohne Adminrechte</td><td>Modul wird übersprungen</td></tr>
+<tr><td>Dauert sehr lange</td><td>„Windows Update-Bereinigung“ kann 10+ Minuten brauchen – nicht abbrechen</td></tr>
+<tr><td><code>Previous Installations</code> nicht ausgeschlossen</td><td>Rückkehr zur vorherigen Windows-Version nach einem Funktionsupdate unmöglich</td></tr>
+<tr><td>Platzgewinn ungenau</td><td>gemessen wird die Änderung des freien Speichers, parallele Schreibvorgänge verfälschen das</td></tr>
+<tr><td>cleanmgr gilt als veraltet</td><td>Microsoft empfiehlt „Speicheroptimierung“; cleanmgr ist in Windows 11 aber weiterhin enthalten und funktioniert</td></tr>
+</tbody></table></div>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-winsxs.html">WinSxS-Bereinigung</a> – überschneidet sich mit „Windows Update-Bereinigung“, läuft danach oft in Sekunden</li><li><a href="module-wucache.html">Windows-Update-Cache</a> – Download-Cache von Windows Update</li><li><a href="module-recyclebin.html">Papierkorb</a> – über <code>Exclude</code> hier ausgeschlossen</li><li><a href="module-temp.html">Temporäre Dateien</a> – überschneidet sich bei Temp-Ordnern</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/module-diskcleanup.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

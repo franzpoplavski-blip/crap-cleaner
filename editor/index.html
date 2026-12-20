@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Config editor – CrapCleaner</title>
+<link rel="stylesheet" href="/docs/assets/style.css">
+<link rel="stylesheet" href="/editor/editor.css">
+</head>
+<body>
+<div class="layout">
+<nav id="nav">
+  <a class="brand" id="brand" href="/docs/en/index.html" target="_blank" rel="noopener">CrapCleaner</a>
+  <div class="sub" data-t="title">Config editor</div>
+  <div id="navlist"></div>
+</nav>
+<main>
+  <div class="toolbar">
+    <button class="btn primary" type="button" id="btnSave" data-t="save" disabled>Save</button>
+    <button class="btn" type="button" id="btnReload" data-t="reload">Discard / reload</button>
+    <span class="status" id="status">…</span>
+    <span class="spacer"></span>
+    <a class="help" id="helpLink" href="/docs/en/config-editor.html" target="_blank" rel="noopener" data-t="help">Help</a>
+    <button class="btn" type="button" id="btnDone" data-t="done">Done</button>
+  </div>
+  <div id="messages"></div>
+  <article id="content"><p>…</p></article>
+  <footer id="footer"></footer>
+</main>
+</div>
+<script src="/editor/editor.js"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNS cache – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-dns.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html">WinSxS cleanup</a>
+<a href="module-dns.html" class="active">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>DNS cache</h1>
+<p>Flushes the Windows DNS cache – same as <code>ipconfig /flushdns</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>dns</code></td></tr>
+<tr><td>File</td><td><code>modules\90-DnsCache.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>on</td></tr>
+<tr><td>Admin rights</td><td>no (the number of entries is only visible with admin)</td></tr>
+<tr><td>Duration</td><td>under one second</td></tr>
+<tr><td>Undo</td><td>not needed – Windows refills the cache automatically</td></tr>
+<tr><td>Analysis</td><td>number of entries in the cache</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<p>Windows remembers which IP address a name like <code>example.com</code> belongs to. The module flushes this memory with <code>Clear-DnsClientCache</code> (fallback to <code>ipconfig /flushdns</code>). No space is freed.</p>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>When a web page cannot be reached after a move or a change.</li><li>After changes to the <code>hosts</code> file, the router or the DNS server.</li><li>Completely harmless, therefore on by default – the first page request afterwards only takes milliseconds longer.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<p>No options besides <code>&quot;Enabled&quot;</code>.</p>
+<div class="codeblock"><pre><code>&quot;dns&quot;: { &quot;Enabled&quot;: true }</code></pre></div>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>the analysis shows &quot;0 entries&quot; although the cache is filled. Flushing works anyway.</td></tr>
+<tr><td>Problem persists</td><td>the cause is not in the Windows cache – also empty the <a href="module-browser.html">browser cache</a> or restart the router</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-browser.html">Browser cache</a> – empty it as well for problems with web pages</li><li><a href="usage.html">Usage</a></li></ul>
+
+</article>
+<footer>Generated from <code>en/module-dns.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

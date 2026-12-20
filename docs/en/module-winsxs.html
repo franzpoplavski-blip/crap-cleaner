@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WinSxS cleanup – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../de/module-winsxs.html" hreflang="de">Deutsch</a></div>
+<a href="index.html">Overview</a>
+<div class="navgroup">General</div>
+<a href="usage.html">Usage</a>
+<a href="configuration.html">Configuration</a>
+<a href="config-editor.html">Config editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html">Extending</a>
+<div class="navgroup">Modules</div>
+<a href="module-updates.html">Program updates</a>
+<a href="module-repair.html">Repair system files</a>
+<a href="module-temp.html">Temporary files</a>
+<a href="module-browser.html">Browser cache</a>
+<a href="module-recyclebin.html">Recycle bin</a>
+<a href="module-wucache.html">Windows Update cache</a>
+<a href="module-errors.html">Error reports &amp; dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Disk Cleanup</a>
+<a href="module-winsxs.html" class="active">WinSxS cleanup</a>
+<a href="module-dns.html">DNS cache</a>
+
+</nav>
+<main>
+<article>
+<h1>WinSxS cleanup</h1>
+<p>Cleans up the Windows component store (<code>C:\Windows\WinSxS</code>) and removes components replaced by updates.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Property</th><th>Value</th></tr></thead><tbody>
+<tr><td>ID</td><td><code>winsxs</code></td></tr>
+<tr><td>File</td><td><code>modules\85-ComponentStore.ps1</code></td></tr>
+<tr><td>Factory setting</td><td>on</td></tr>
+<tr><td>Admin rights</td><td><strong>yes</strong></td></tr>
+<tr><td>Duration</td><td>seconds to 30 minutes</td></tr>
+<tr><td>Undo</td><td>without <code>ResetBase</code> uncritical; with <code>ResetBase</code> <strong>not possible</strong></td></tr>
+<tr><td>Analysis</td><td>real analysis with <code>DISM /AnalyzeComponentStore</code> (shows whether a cleanup is worth it)</td></tr>
+</tbody></table></div>
+<h2 id="what-the-module-does">What the module does</h2>
+<ul><li><strong>Analyze:</strong> <code>DISM /Online /Cleanup-Image /AnalyzeComponentStore</code> shows the size of the component store and whether a cleanup is recommended.</li><li><strong>Clean:</strong> <code>DISM /Online /Cleanup-Image /StartComponentCleanup</code> removes replaced components older than about 30 days. With <code>ResetBase</code> additionally all replaced versions.</li></ul>
+<p>The space gained is measured via the free space on <code>C:</code>.</p>
+<div class="note">Explorer shows WinSxS much bigger than it is – many files are only links to files in <code>C:\Windows</code>. Only the DISM analysis is meaningful.</div>
+<h2 id="when-to-use">When to use</h2>
+<ul><li>After several months of Windows updates.</li><li>When the analysis reports &quot;Component Store Cleanup Recommended: Yes&quot;.</li><li>If <a href="module-diskcleanup.html">Disk Cleanup</a> runs before, everything is often done already – the module then finishes in seconds and reports 0 B.</li></ul>
+<h2 id="configuration">Configuration</h2>
+<div class="codeblock"><pre><code>&quot;winsxs&quot;: {
+  &quot;Enabled&quot;: true,
+  &quot;ResetBase&quot;: false
+}</code></pre></div>
+<div class="tablewrap"><table>
+<thead><tr><th>Option</th><th>Default</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>ResetBase</code></td><td><code>false</code></td><td>additionally <code>/ResetBase</code>: more space, but installed updates can <strong>no longer be uninstalled</strong></td></tr>
+</tbody></table></div>
+<p>If <code>ResetBase</code> is active, the module is marked with <strong>!</strong> in the menu and a warning appears before cleaning.</p>
+<h2 id="possible-problems">Possible problems</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Situation</th><th>Effect</th></tr></thead><tbody>
+<tr><td>Without admin rights</td><td>the module is skipped</td></tr>
+<tr><td><code>ResetBase: true</code></td><td>a faulty update can no longer be removed. Only use it on a stable system.</td></tr>
+<tr><td>Restart for updates pending</td><td>DISM may abort with an error – restart first</td></tr>
+<tr><td>DISM reports an error (exit code not 0)</td><td>details in <code>C:\Windows\Logs\DISM\dism.log</code>. If damaged, first <a href="module-repair.html">repair system files</a>.</td></tr>
+<tr><td>Long run time, progress stops</td><td>normal, DISM often stays at one percentage for a long time – do not cancel</td></tr>
+</tbody></table></div>
+<h2 id="related-articles">Related articles</h2>
+<ul><li><a href="module-diskcleanup.html">Disk Cleanup</a> – &quot;Windows Update Cleanup&quot; does something similar</li><li><a href="module-repair.html">Repair system files</a> – repairs the component store if it is damaged</li><li><a href="module-wucache.html">Windows Update cache</a> – downloaded update packages</li></ul>
+
+</article>
+<footer>Generated from <code>en/module-winsxs.md</code> on 2026-12-20 17:46 – edit the .md file and run <code>docs\build.ps1</code>.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Copy","copied":"Copied","admin":" (Admin)","warnNoModules":"No modules selected – the command starts the interactive menu.","warnSkipped":"Skipped without admin rights: {0}.","warnRecycle":"The recycle bin is emptied without confirmation."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>

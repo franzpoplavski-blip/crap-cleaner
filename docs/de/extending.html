@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Erweitern – CrapCleaner Wiki</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+<nav>
+<a class="brand" href="index.html">CrapCleaner</a>
+<div class="sub">Wiki · <a class="lang" href="../en/extending.html" hreflang="en">English</a></div>
+<a href="index.html">Übersicht</a>
+<div class="navgroup">Allgemein</div>
+<a href="usage.html">Bedienung</a>
+<a href="configuration.html">Konfiguration</a>
+<a href="config-editor.html">Config-Editor</a>
+<a href="projectcleaner.html">ProjectCleaner</a>
+<a href="extending.html" class="active">Erweitern</a>
+<div class="navgroup">Module</div>
+<a href="module-updates.html">Programm-Updates</a>
+<a href="module-repair.html">Systemdateien reparieren</a>
+<a href="module-temp.html">Temporäre Dateien</a>
+<a href="module-browser.html">Browser-Cache</a>
+<a href="module-recyclebin.html">Papierkorb</a>
+<a href="module-wucache.html">Windows-Update-Cache</a>
+<a href="module-errors.html">Fehlerberichte &amp; Dumps</a>
+<a href="module-prefetch.html">Prefetch</a>
+<a href="module-diskcleanup.html">Datenträgerbereinigung</a>
+<a href="module-winsxs.html">WinSxS-Bereinigung</a>
+<a href="module-dns.html">DNS-Cache</a>
+
+</nav>
+<main>
+<article>
+<h1>Erweitern</h1>
+<p>Wie man eigene Ordner oder komplett neue Module zu CrapCleaner hinzufügt.</p>
+<h2 id="erst-pruefen-reicht-ein-ordner-eintrag">Erst prüfen: reicht ein Ordner-Eintrag?</h2>
+<p>Soll nur der Inhalt eines Ordners gelöscht werden (Cache, Logs, Temp eines Programms), reicht ein neuer Eintrag in <code>temp.Folders</code>, siehe <a href="module-temp.html#adding-your-own-folders">Temporäre Dateien</a>. Dafür muss kein Code geschrieben werden.</p>
+<p>Ein eigenes Modul lohnt sich, wenn:</p>
+<ul><li>ein Programm oder Dienst gestartet werden muss (wie bei DISM oder winget),</li><li>vorher etwas geprüft werden muss (z. B. ob ein Programm läuft),</li><li>das Modul einen eigenen Haken im Menü bekommen soll.</li></ul>
+<h2 id="neues-modul-anlegen">Neues Modul anlegen</h2>
+<ol><li>Datei <code>modules\NN-Name.ps1</code> anlegen. Die Nummer <code>NN</code> bestimmt die Reihenfolge im Menü.</li><li>Die Datei gibt genau ein Objekt zurück:</li></ol>
+<div class="codeblock"><pre><code>[pscustomobject]@{
+    Id            = 'mymodule'
+    Name          = T @{ en = 'My module'; de = 'Mein Modul' }
+    Description   = T @{ en = 'What it does'; de = 'Was es tut' }
+    RequiresAdmin = $false
+    Default       = $false
+    Warning       = $null
+    Options       = @(
+        @{ Name = 'MinAgeHours'; Type = 'int'; Default = 0; Min = 0
+           Label = (T @{ en = 'Only files older than X hours (0 = all)'; de = 'Nur Dateien älter als X Stunden (0 = alle)' }) }
+    )
+    Action        = {
+        param([string]$Mode, $Opt)   # 'Analyze' oder 'Clean', $Opt = Modules.mymodule
+        $age = [int](Get-Option $Opt 'MinAgeHours' 0)
+        Invoke-FolderCleanup -Path 'C:\Tools\MyProgram\Logs' -Label (T @{ en = 'My logs'; de = 'Meine Logs' }) -Pattern '*.log' -OlderThanHours $age -Mode $Mode
+    }
+}</code></pre></div>
+<ol><li><code>Options</code> beschreibt jede Option für den <a href="config-editor.html">Config-Editor</a>, siehe unten. <code>Default</code> muss zum Standardwert bei <code>Get-Option</code> in der Action passen.</li><li>Die config.json muss nicht angepasst werden: Der Config-Editor zeigt das neue Modul sofort an und legt den Block <code>&quot;mymodule&quot;</code> beim Speichern selbst an (<code>&quot;Enabled&quot;</code> zuerst). Von Hand geht auch: <code>&quot;mymodule&quot;: { &quot;Enabled&quot;: false, &quot;MinAgeHours&quot;: 24 }</code>. Soll das Modul auf neuen Geräten gleich mit eigenen Werten starten, den Block auch in <code>config.default.json</code> eintragen.</li><li>Datei als <strong>UTF-8 mit BOM</strong> speichern, sonst zeigt Windows PowerShell 5.1 Umlaute falsch an.</li><li>Mit <code>.\CrapCleaner.ps1 -Modules mymodule -Analyze -NoElevate</code> testen, am besten einmal mit <code>&quot;Language&quot;: &quot;en&quot;</code> und einmal mit <code>&quot;de&quot;</code>.</li></ol>
+<h2 id="texte-in-beiden-sprachen">Texte in beiden Sprachen</h2>
+<p>Alle Texte, die der Benutzer sieht (Name, Beschreibung, Warnung, <code>Label</code>, <code>Danger</code>, Hinweise in den Ergebniszeilen), werden mit <code>T</code> geschrieben:</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Schreibweise</th><th>Wofür</th></tr></thead><tbody>
+<tr><td><code>T @{ en = 'Text'; de = 'Text' }</code></td><td>Texte eines Moduls oder einer Option, direkt in der Moduldatei. Fehlt die Sprache, gilt <code>en</code></td></tr>
+<tr><td><code>T @{ en = '{0} entries'; de = '{0} Einträge' } $count</code></td><td>mit Platzhaltern <code>{0}</code>, <code>{1}</code> …</td></tr>
+<tr><td><code>T 'menu.prompt'</code></td><td>Texte der Werkzeuge selbst, aus <code>lang\en.psd1</code> und <code>lang\de.psd1</code></td></tr>
+</tbody></table></div>
+<ul><li>In einer Hashtable (z. B. in <code>Options</code>) den Aufruf in Klammern setzen: <code>Label = (T @{ ... })</code>.</li><li>Dateinamen, Pfade, Befehle und Optionsnamen bleiben unübersetzt.</li><li><code>lang\en.psd1</code> ist die vollständige Referenz. Ein neuer Schlüssel gehört in beide Dateien; fehlt er in <code>de.psd1</code>, erscheint der englische Text.</li><li>Eine weitere Sprache: <code>lang\&lt;code&gt;.psd1</code> anlegen und den Code in <code>$CCLanguages</code> (<code>lib\Common.ps1</code>) sowie in den <code>Choices</code> von <code>Language</code> (<code>lib\ConfigSchema.ps1</code>) ergänzen. Fehlende Modultexte fallen auf Englisch zurück.</li></ul>
+<h2 id="options-for-the-config-editor">Optionen für den Config-Editor (<code>Options</code>)</h2>
+<p>Jede Option ist eine Hashtable. Ohne Optionen: <code>Options = @()</code>.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>Feld</th><th>Pflicht</th><th>Bedeutung</th></tr></thead><tbody>
+<tr><td><code>Name</code></td><td>ja</td><td>Name in config.json</td></tr>
+<tr><td><code>Type</code></td><td>ja</td><td><code>bool</code>, <code>int</code>, <code>string</code>, <code>choice</code> (Auswahlliste), <code>list</code> (Liste von Texten), <code>map</code> (feste Schlüssel mit Ja/Nein), <code>folders</code> (Ordnerliste wie bei temp)</td></tr>
+<tr><td><code>Default</code></td><td>ja</td><td>Standardwert, gleich wie bei <code>Get-Option</code></td></tr>
+<tr><td><code>Label</code></td><td>ja</td><td>kurze Erklärung, die der Editor anzeigt</td></tr>
+<tr><td><code>Min</code>, <code>Max</code></td><td>nein</td><td>Grenzen für <code>int</code>, werden beim Speichern geprüft</td></tr>
+<tr><td><code>Choices</code></td><td>bei <code>choice</code></td><td>erlaubte Werte: <code>@( @{ Value = 'a'; Label = 'Erste' }, ... )</code></td></tr>
+<tr><td><code>Keys</code></td><td>bei <code>map</code></td><td>die festen Schlüssel, z. B. <code>@('Chrome', 'Edge')</code></td></tr>
+<tr><td><code>ItemPattern</code>, <code>ItemHint</code></td><td>nein</td><td>Regex für jeden Listeneintrag und die Erklärung dazu</td></tr>
+<tr><td><code>Help</code></td><td>nein</td><td>Wiki-Seite mit Anker, z. B. <code>'module-temp.html#adding-your-own-folders'</code>. Standard: <code>module-&lt;Id&gt;.html#configuration</code></td></tr>
+<tr><td><code>Danger</code></td><td>nein</td><td>Warnung, die bei <code>bool</code> = an erscheint</td></tr>
+<tr><td><code>Templates</code></td><td>nein</td><td>Vorlagen für <code>folders</code> („Aus Vorlage hinzufügen“)</td></tr>
+</tbody></table></div>
+<p>Das Schema für <code>General</code> und <code>ProjectCleaner</code> steht in <code>lib\ConfigSchema.ps1</code>.</p>
+<h2 id="regeln-fuer-module">Regeln für Module</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Regel</th><th>Warum</th></tr></thead><tbody>
+<tr><td>Im Modus <code>Analyze</code> nichts verändern</td><td>Analyse muss gefahrlos sein</td></tr>
+<tr><td>Nur <code>New-CleanupResult</code>-Objekte zurückgeben, Meldungen mit <code>Write-Host</code></td><td>sonst landet Text in der Zusammenfassung</td></tr>
+<tr><td>Programme mit <code>Invoke-External</code> starten</td><td>Ausgabe erscheint im Fenster statt in den Ergebnissen</td></tr>
+<tr><td>Löschen nur mit <code>Invoke-FolderCleanup</code></td><td>folgt keinen Verknüpfungen, löscht nur Inhalt, überspringt gesperrte Dateien</td></tr>
+<tr><td>Optionen mit <code>Get-Option $Opt 'Name' Standard</code> lesen</td><td>fehlende Optionen fallen auf den Standard zurück</td></tr>
+<tr><td><code>RequiresAdmin = $true</code>, wenn ohne Admin nichts geht</td><td>Modul wird dann ohne Adminrechte sauber übersprungen</td></tr>
+<tr><td>Sichtbare Texte mit <code>T @{ en = ...; de = ... }</code></td><td>das Modul erscheint in beiden Sprachen</td></tr>
+</tbody></table></div>
+<div class="note">Nie <code>Remove-Item -Recurse</code> verwenden. In Windows PowerShell 5.1 löscht das bei Verknüpfungen (Junctions) auch den Inhalt des Ziels.</div>
+<h2 id="hilfsfunktionen-lib-common-ps1">Hilfsfunktionen (lib\Common.ps1)</h2>
+<div class="tablewrap"><table>
+<thead><tr><th>Funktion</th><th>Zweck</th></tr></thead><tbody>
+<tr><td><code>Invoke-FolderCleanup</code></td><td>Ordnerinhalt analysieren/löschen, mit <code>-Pattern</code>, <code>-OlderThanHours</code>, <code>-NoRecurse</code></td></tr>
+<tr><td><code>New-CleanupResult</code></td><td>Ergebniszeile (Label, Bytes, Dateien, Fehler, Hinweis)</td></tr>
+<tr><td><code>Merge-CleanupResults</code></td><td>mehrere Ergebnisse zu einer Zeile zusammenfassen</td></tr>
+<tr><td><code>Invoke-External</code></td><td>Programm im selben Fenster starten, gibt den ExitCode zurück</td></tr>
+<tr><td><code>Invoke-WithSpaceDelta</code></td><td>Befehl ausführen und gewonnenen Platz auf <code>C:</code> messen</td></tr>
+<tr><td><code>Get-UserProfilePaths</code></td><td>alle Benutzerprofile (ohne Admin: nur das eigene)</td></tr>
+<tr><td><code>Expand-CleanPath</code></td><td>Pfade mit <code>%VAR%</code>, <code>{USER}</code>, <code>*</code> auflösen</td></tr>
+<tr><td><code>Test-ProtectedPath</code></td><td>prüft, ob ein Pfad zu den geschützten Systemordnern gehört</td></tr>
+<tr><td><code>Get-Option</code></td><td>Option mit Standardwert lesen</td></tr>
+<tr><td><code>T</code></td><td>Text in der eingestellten Sprache</td></tr>
+</tbody></table></div>
+<h2 id="dokumentation-ergaenzen">Dokumentation ergänzen</h2>
+<p>Für ein neues Modul je einen Artikel <code>docs\en\module-&lt;id&gt;.md</code> und <code>docs\de\module-&lt;id&gt;.md</code> anlegen und in beiden <code>index.md</code> eintragen. Die Überschrift <code>## Konfiguration {#configuration}</code> braucht den festen Anker, weil der Config-Editor darauf verlinkt. Danach <code>docs\build.ps1</code> ausführen – das neue Modul erscheint automatisch in der Navigation und im Befehlsgenerator, fehlende Artikel und Anker meldet der Build als Warnung.</p>
+<h2 id="verwandte-artikel">Verwandte Artikel</h2>
+<ul><li><a href="module-temp.html">Temporäre Dateien</a> – Ordner ohne eigenes Modul bereinigen</li><li><a href="configuration.html">Konfiguration</a> – Aufbau der config.json, Sprache</li><li><a href="config-editor.html">Config-Editor</a> – zeigt die <code>Options</code> eines Moduls an</li></ul>
+
+</article>
+<footer>Erzeugt aus <code>de/extending.md</code> am 20.12.2026 17:46 – Änderungen bitte in der .md-Datei vornehmen und <code>docs\build.ps1</code> ausführen.</footer>
+</main>
+</div>
+<script>window.CC_TEXT = {"copy":"Kopieren","copied":"Kopiert","admin":" (Admin)","warnNoModules":"Keine Module gewählt – der Befehl startet das interaktive Menü.","warnSkipped":"Ohne Adminrechte übersprungen: {0}.","warnRecycle":"Der Papierkorb wird ohne Rückfrage geleert."};</script>
+<script src="../assets/wiki.js"></script>
+</body>
+</html>
