@@ -3,6 +3,10 @@
 Change log of the project and the wiki. Newest entries first. Format: `## YYYY-MM-DD – Topic`, followed by bullet points.
 This file is not published as HTML.
 
+## 2026-12-22 – Agent instructions in AGENTS.md
+
+- The rules from CLAUDE.md moved to AGENTS.md without changes in content; CLAUDE.md only imports that file.
+
 ## 2026-12-20 – English localization, bilingual wiki
 
 - All user-visible texts in English and German. Texts of the tools in `lang\en.psd1` (reference) and `lang\de.psd1`,
