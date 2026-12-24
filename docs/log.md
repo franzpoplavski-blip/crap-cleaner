@@ -3,6 +3,11 @@
 Change log of the project and the wiki. Newest entries first. Format: `## YYYY-MM-DD – Topic`, followed by bullet points.
 This file is not published as HTML.
 
+## 2026-12-24 – Shorter agent instructions
+
+- The rules for the wiki moved from AGENTS.md to `docs\AGENTS.md`, so agents only load them when they work on the wiki.
+- AGENTS.md starts with the safety rules, points to the wiki article Extending for modules, and no longer describes what the code shows.
+
 ## 2026-12-22 – Agent instructions in AGENTS.md
 
 - The rules from CLAUDE.md moved to AGENTS.md without changes in content; CLAUDE.md only imports that file.
