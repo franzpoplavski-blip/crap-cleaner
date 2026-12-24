@@ -130,6 +130,7 @@ Generated anchor = heading in lower case, umlauts as ae/oe/ue/ss, everything els
 - The file belongs to the user: they maintain their own entries (`temp.Folders`). Do not reset or reformat it by hand.
 
 ## Testing
+- There is no automated test suite and no linter. The checks below are done by hand.
 - Reading is always allowed: `-NoElevate -Modules <ids> -Analyze`.
 - **No `Clean` run and nothing with admin rights without asking**, because that deletes real data on the user's system.
 - Run tests that change config.json (e.g. menu selection, language) only in a copy of the project in the scratchpad.
